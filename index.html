@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>修理のお申し込み｜ニッシンジャパン</title>
+<script>
+/* 外の申込ページ（GitHub Pages）用：google.script.run の代わり（R258）。
+   画面のコードは Apps Script の Index.html と同じ。サーバーの関数は、Apps Script の doPost（{a:'g6', f:関数名, p:[引数]}）を fetch で呼ぶ。
+   ログイン情報は付けない（credentials なし）ので、ブラウザがどの Google アカウントでログインしていても関係ない。 */
+window.G6_API = 'https://script.google.com/macros/s/AKfycbxshcXiFq7dp4WqdxJ1YMnKLZZqsSwVC74wKaWmlleDEXhBUp-t48IYASW1oDXAx0tI/exec';
+window.G6_TEST = true;
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var pre = { p: String(Q.get('p') || '').slice(0, 40), s: String(Q.get('s') || '').split(',').map(function (x) { return x.trim().slice(0, 30); }).filter(String).slice(0, 12) };
+  if (pre.p || pre.s.length) window.__PRE = pre;
+  function call(fn, args) {
+    var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 120000);
+    return fetch(window.G6_API, { method: 'POST', body: JSON.stringify({ a: 'g6', f: fn, p: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow', signal: ctl.signal })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(tm); if (!j || !j.g6ok) throw new Error((j && j.error) || 'error'); return j.r; }, function (e) { clearTimeout(tm); throw e; });
+  }
+  function mk(ok, ng) {
+    var base = { withSuccessHandler: function (f) { return mk(f, ng); }, withFailureHandler: function (f) { return mk(ok, f); } };
+    return new Proxy(base, { get: function (t, k) {
+      if (k in t) return t[k];
+      return function () {
+        var a = Array.prototype.slice.call(arguments);
+        call(String(k), a).then(function (r) { if (ok) ok(r); }, function (e) { if (ng) ng(e); else console.error(e); });
+      };
+    } });
+  }
+  window.google = { script: { run: mk(null, null) } };
+})();
+</script>
+<style>
+  :root { --ink:#1f2328; --sub:#5b6470; --line:#d8dde3; --accent:#0b5cad; --bg:#f6f7f9; --ok:#1a7f4b; --warn:#9a3412; --soft:#eef4fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif; line-height:1.7; font-size:15px; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px 48px; }
+  .brand { font-size:13px; color:var(--sub); letter-spacing:.08em; }
+  h1 { font-size:22px; margin:4px 0 16px; }
+.tag-trade { display:inline-block; margin-left:10px; padding:0 10px; font-size:14px; font-weight:700; line-height:1.8; color:#b45309; background:#fff7ed; border:1.5px solid #ea580c; border-radius:6px; vertical-align:middle; }   /* 下取りの表示（11/13 國頭さん） */
+.tag-trade[hidden] { display:none; }
+.titlebar { display:flex; align-items:center; flex-wrap:wrap; gap:4px 0; margin:4px 0 16px; }
+.titlebar h1 { margin:0; }
+  h2 { font-size:17px; margin:0 0 12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+  .steps { display:flex; gap:6px; margin:0 0 14px; padding:0; list-style:none; font-size:12px; color:var(--sub); flex-wrap:wrap; }
+  .steps li { padding:2px 10px; border-radius:999px; background:#fff; border:1px solid var(--line); }
+  .steps li.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  label.f { display:block; font-size:14px; font-weight:600; margin:12px 0 4px; }
+  .req::after { content:"必須"; font-size:11px; color:#fff; background:var(--warn); border-radius:4px; padding:0 5px; margin-left:6px; font-weight:600; }
+  .opt::after { content:"任意"; font-size:11px; color:var(--sub); border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-left:6px; font-weight:400; }
+  .hint { font-size:12px; color:var(--sub); margin:0 0 4px; }
+  input[type=text], input[type=email], input[type=tel], select, textarea {
+    width:100%; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; font-family:inherit; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+  .row { display:flex; gap:10px; } .row > * { flex:1; min-width:0; }
+  .choice { display:block; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:6px 0; cursor:pointer; background:#fff; }
+  .choice input { margin-right:8px; }
+  .choice:has(input:checked) { border-color:var(--accent); background:var(--soft); }
+  .checks label { display:block; font-size:14px; padding:3px 0; }
+  .btn { display:inline-block; font-size:16px; font-weight:600; padding:12px 18px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  .btn.sub { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  .btn.wide { width:100%; }
+  .btn:disabled { opacity:.6; cursor:default; }
+  .nav { display:flex; gap:10px; justify-content:space-between; margin-top:6px; }
+  .err { color:var(--warn); font-size:14px; margin-top:10px; white-space:pre-wrap; }
+  .kv { display:grid; grid-template-columns:7.5em 1fr; gap:4px 10px; font-size:14px; }
+  .kv dt { color:var(--sub); } .kv dd { margin:0; word-break:break-all; }
+  .unit { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:10px 0; background:#fcfdfe; }
+  .sumH { font-size:15px; margin:14px 0 4px; padding-top:10px; border-top:1px solid var(--line); }
+  #sumUnits > .sumH:first-child { border-top:0; padding-top:0; margin-top:0; }
+  .subH { font-size:13px; font-weight:700; margin:10px 0 4px; color:var(--sub); }
+  .unit h3 { font-size:15px; margin:0 0 4px; display:flex; justify-content:space-between; align-items:center; }
+  .link { background:none; border:0; color:var(--accent); cursor:pointer; font-size:13px; padding:0; }
+  .past label { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin:6px 0; background:#fff; font-size:14px; cursor:pointer; }
+  .past small { color:var(--sub); display:block; }
+  .danger { margin:6px 0; padding:8px 12px; border:1px solid #f1c4b8; border-radius:8px; background:#fff6f3; }
+  .danger label { display:block; color:#c0261c; font-size:14px; font-weight:600; cursor:pointer; }
+  .okbox { margin:6px 0; padding:8px 12px; border:1px solid #b7dfc6; border-radius:8px; background:#f1faf4; }
+  .okbox label { display:block; color:#1a7f4b; font-size:14px; font-weight:600; cursor:pointer; }
+  .reasons { font-size:13px; margin:4px 0 0; padding-left:1.2em; }
+  .proofs { font-size:13px; color:var(--ok); }
+  .ucollect { font-size:13px; font-weight:600; margin-top:6px; }
+  .ucollect.is-ok { color:var(--ok); } .ucollect.is-ng { color:#c0261c; }
+  .choice.agree { font-size:15px; }
+  .panel { font-size:14px; color:var(--ink, #222); margin-top:6px; }
+  .panel p { margin:4px 0 8px; }
+  .panel .unit { background:#fff; }
+  .panel .f { font-size:13px; font-weight:600; margin:8px 0 2px; display:block; }
+  .panel input[type=date] { font-size:16px; padding:8px; border:1px solid var(--line); border-radius:8px; }
+  .panel .btn { margin-top:8px; padding:8px 14px; font-size:15px; }
+  .res-ng { color:#c0261c; font-size:13px; margin-top:6px; }
+  .res-ok { color:var(--ok); font-size:14px; font-weight:600; margin-top:6px; }
+  .dlink { display:inline-block; margin-top:6px; font-size:14px; font-weight:600; color:var(--accent); }
+  .notice { font-size:13px; background:var(--bg); border-radius:8px; padding:10px 12px; max-height:220px; overflow:auto; white-space:pre-wrap; }
+  .done { text-align:center; }
+  .done .big { font-size:20px; font-weight:700; color:var(--ok); margin:8px 0; }
+  .foot { font-size:12px; color:var(--sub); margin-top:16px; }
+  .ph { margin:8px 0; padding:8px 10px; border:1px dashed #94a3b8; border-radius:6px; }
+  .ph .f { display:block; margin-bottom:4px; }
+  .phs { font-size:13px; color:#166534; margin-top:2px; }
+  [hidden] { display:none !important; }
+.pre{color:#c62828;font-weight:700;font-size:12px;margin-left:8px}
+.prenote{border:2px solid #c62828;background:#fdf0ef;color:#c62828;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px;font-weight:700}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">NISSIN JAPAN</div>
+  <div class="titlebar"><h1>修理のお申し込み</h1><span class="tag-trade" id="tradeTag" hidden>買い替え</span></div>
+  <ol class="steps" id="steps"><li data-s="1">1 種類</li><li data-s="2">2 お客様情報</li><li data-s="3">3 製品</li><li data-s="4">4 お届け・お支払い</li><li data-s="5">5 確認</li></ol>
+
+  <!-- 1 種類 -->
+  <section class="card" id="s1">
+    <h2>お申し込みの種類</h2>
+    <label class="choice"><input type="radio" name="kind" id="k-repair" value="repair" checked>修理</label>
+    <label class="choice"><input type="radio" name="kind" id="k-trade" value="trade">買い替え（新品をカタログ価格の2割引でご購入。製品の送付は不要で、写真などの確認だけでお申し込みいただけます）</label>
+    <h2 style="margin-top:16px">以前に当社へ修理を出したことがありますか</h2>
+    <label class="choice"><input type="radio" name="repeat" id="r-yes" value="yes">ある（前回の修理番号で、お名前・ご住所などの入力を省けます）</label>
+    <label class="choice"><input type="radio" name="repeat" id="r-no" value="no" checked>はじめて</label>
+    <div id="verifyBox" hidden>
+      <div id="noBox"><label class="f req" for="v-no">前回の修理番号</label>
+      <div class="hint">「修理品受領について」のメールや修理報告書に記載しています（例：R261106-1）</div>
+      <input type="text" id="v-no" autocomplete="off" placeholder="R261106-1">
+      <label class="f req" for="v-key">お電話番号の下4桁、またはメールアドレス</label>
+      <input type="text" id="v-key" autocomplete="off" placeholder="1234 または name@example.com"></div>
+      <button type="button" id="to-alt" style="background:none;border:0;color:#0b5cad;text-decoration:underline;padding:0;margin:2px 0 10px;cursor:pointer;font-size:14px">修理番号が分からない方はこちら</button>
+      <div id="altBox" hidden>
+        <div class="hint">「修理品受領について」のメールが届いていない場合などは、お申し込み時の内容で前回の記録を探します。3つすべてが一致したときだけ進めます。</div>
+        <label class="f req" for="a-tel">お電話番号（市外局番から全部）</label>
+        <input type="text" id="a-tel" inputmode="tel" autocomplete="off" placeholder="03-1234-5678">
+        <label class="f req" for="a-zip">郵便番号（7桁）</label>
+        <input type="text" id="a-zip" inputmode="numeric" autocomplete="off" placeholder="160-0023">
+        <label class="f req" for="a-prod">修理に出した製品</label>
+        <select id="a-prod"><option value="">選んでください</option></select>
+        <div><button type="button" id="to-no" style="background:none;border:0;color:#0b5cad;text-decoration:underline;padding:0;margin:2px 0 10px;cursor:pointer;font-size:14px">修理番号で確認する</button></div>
+      </div>
+    </div>
+    <div class="err" id="e1"></div>
+    <div class="nav" style="justify-content:flex-end"><button class="btn" id="go1">次へ</button></div>
+  </section>
+
+  <!-- 2 お客様情報 -->
+  <section class="card" id="s2" hidden>
+    <h2>お客様情報</h2>
+    <div id="known" hidden>
+      <p class="hint">前回のお申し込みの内容です。ご住所の番地、お電話番号、メールアドレスは一部を伏せて表示しています。</p>
+      <label class="f req" for="c-name-k">お名前</label><input type="text" id="c-name-k">
+      <label class="f opt" for="c-org-k">法人名・医院名・屋号</label><input type="text" id="c-org-k">
+      <dl class="kv" style="margin-top:12px">
+        <dt>ご住所</dt><dd id="k-addr"></dd>
+        <dt>お電話番号</dt><dd id="k-tel"></dd>
+        <dt>メール</dt><dd id="k-email"></dd>
+      </dl>
+      <p class="hint" style="margin-top:12px">変わったものがあればチェックして、入力し直してください。</p>
+      <div class="checks">
+        <label><input type="checkbox" id="ch-addr"> ご住所が変わった</label>
+        <label><input type="checkbox" id="ch-tel"> お電話番号が変わった</label>
+        <label><input type="checkbox" id="ch-email"> メールアドレスが変わった</label>
+      </div>
+    </div>
+    <div id="newName">
+      <label class="f req" for="c-name">お名前</label><input type="text" id="c-name" autocomplete="name">
+      <label class="f opt" for="c-org">法人名・医院名・屋号</label><input type="text" id="c-org" autocomplete="organization">
+    </div>
+    <div id="g-addr">
+      <label class="f req" for="c-zip">返送先の郵便番号</label>
+      <div class="row"><input type="tel" id="c-zip" placeholder="1620041" autocomplete="postal-code"><button class="btn sub" id="zipBtn" type="button" style="flex:0 0 auto">住所を入れる</button></div>
+      <label class="f req" for="c-addr">返送先のご住所</label>
+      <div class="hint">番地・建物名・部屋番号までご入力ください</div>
+      <input type="text" id="c-addr" autocomplete="street-address">
+    </div>
+    <div id="g-tel">
+      <label class="f req" for="c-tel">お電話番号（日中つながる番号）</label><input type="tel" id="c-tel" autocomplete="tel">
+      <label class="f opt" for="c-tel2">別のお電話番号（携帯など）</label><input type="tel" id="c-tel2">
+    </div>
+    <div id="g-email">
+      <label class="f req" for="c-email">メールアドレス</label>
+      <div class="hint">受付・修理完了・お支払いのご案内をお送りします</div>
+      <input type="email" id="c-email" autocomplete="email">
+      <label class="f req" for="c-email2">メールアドレス（確認のため、もう一度）</label><input type="email" id="c-email2" autocomplete="off">
+    </div>
+    <div class="err" id="e2"></div>
+    <div class="nav"><button class="btn sub" data-back="1">戻る</button><button class="btn" id="go2">次へ</button></div>
+  </section>
+
+  <!-- 3 製品 -->
+  <section class="card" id="s3" hidden>
+    <div id="leadBox" hidden style="border:1px solid #d8dde3;border-left:4px solid #0b5cad;border-radius:8px;padding:10px 14px;margin:0 0 14px;background:#f6f9fc"><div style="font-size:13px;color:#5b6470">ただいまの修理に要する期間の目安</div><div style="font-size:20px;font-weight:700" id="leadVal"></div><div style="font-size:12px;color:#5b6470">お預かりから修理完了までの、直近3か月の実績です。修理の内容によって前後します。</div></div>
+    <h2 id="s3title">修理を依頼する製品</h2>
+    <p class="hint" id="s3hint">保証修理は、保証期間内で、購入証明書（レシート・納品書など）がある場合に受けられます。購入証明書がない場合は、保証修理を受けられません。保証修理をご希望の場合は、購入証明書の写しを製品に同梱してください。</p>
+    <div id="pastBox" hidden>
+      <p class="hint">以前にお預かりした製品です。今回お送りいただくものにチェックしてください。</p>
+      <div class="past" id="pastList"></div>
+      <p class="hint">ほかの製品は「製品を追加」から入力してください。</p>
+    </div>
+    <div id="units"></div>
+    <button class="btn sub wide" id="addUnit" type="button">＋ 製品を追加</button>
+    <div class="err" id="e3"></div>
+    <div class="nav"><button class="btn sub" data-back="2">戻る</button><button class="btn" id="go3">次へ</button></div>
+  </section>
+
+  <!-- 4 お届け・お支払い -->
+  <section class="card" id="s4" hidden>
+    <h2>お届け・お支払い</h2>
+    <div id="originBox"></div>
+    <div id="buyBox" hidden>
+      <p class="hint">買い替えの対象の製品（買い替え製品）1台につき、購入する製品を1台お選びください。</p>
+      <div id="buyList"></div>
+      <p class="hint" id="tradeLaw" hidden>価格・送料・お支払い・発送時期・取消の条件は、<a href="https://www.nissin-japan.com/pages/sctl" target="_blank" rel="noopener">特定商取引法に基づく表示</a>の「買い替え（旧：下取り）について」をご確認ください。</p>
+    </div>
+    <label class="f req">お支払い方法</label><div id="pays"></div>
+    <label class="f opt" for="d-time" id="dtLabel">ご返送時の配達時間帯</label><select id="d-time"></select>
+    <div id="shipBox">
+    <label class="f req">製品をお送りいただくときの送料</label>
+    <label class="choice agree"><input type="radio" name="ship" value="pre"><b>元払い：送料はお客様のご負担でお送りすることを了承します</b></label>
+    <div class="danger" id="autoBox">
+      <label><input type="radio" name="ship" value="auto"> 着払い・自動照合（ご購入から1か月以内に故障した場合）</label>
+      <div id="autoPanel" class="panel" hidden>
+        <p>ご購入から1か月以内に故障した場合は、着払いでお受けします。製品ごとに、その製品の購入証明書（レシート・納品書・注文確認画面など）の写真かPDFを添付し、ご購入日を入力して「照合する」を押してください。</p>
+        <div id="autoUnits"></div>
+        <div id="autoAll"></div>
+      </div>
+    </div>
+    <div class="danger" id="manualBox">
+      <label><input type="radio" name="ship" value="manual"> 着払い・事前照合（お問い合わせで、着払いの確認が取れている方）</label>
+      <div id="manualPanel" class="panel" hidden>
+        <p>事前に当社へお問い合わせいただき、着払いの確認が取れた方のみお選びください。まだの方は、お問い合わせフォームでご確認のうえ、お申し込みください。</p>
+        <a class="dlink" href="https://www.nissin-japan.com/pages/contact" target="_blank" rel="noopener">お問い合わせフォームを開く（新しいページ）</a>
+      </div>
+    </div>
+    </div>
+    <div id="estBox">
+      <label class="f opt">お見積書（書面）</label>
+      <div class="hint">修理料金は機種ごとに「基本料金」か「通常修理料金」のどちらかです。金額は<a href="https://www.nissin-japan.com/pages/repair-fee" target="_blank" rel="noopener">修理料金表</a>でご確認いただけます。書面が必要な場合のみお申し込みください。</div>
+      <div class="danger"><label><input type="checkbox" id="d-estimate"> 【有料】<span id="estLabel"></span><br>（金額を知りたいだけの場合は、チェックしないでください）</label></div>
+    </div>
+    <div class="err" id="e4"></div>
+    <div class="nav"><button class="btn sub" data-back="3">戻る</button><button class="btn" id="go4">確認へ</button></div>
+  </section>
+
+  <!-- 5 確認 -->
+  <section class="card" id="s5" hidden>
+    <h2>入力内容の確認</h2>
+    <dl class="kv" id="sum"></dl>
+    <div id="sumUnits"></div>
+    <h2 style="margin-top:16px" id="lawH">修理規約・重要事項</h2>
+    <div class="notice" id="noticeText"></div>
+    <p class="hint" id="lawHint"><a href="https://www.nissin-japan.com/pages/kiyaku" target="_blank" rel="noopener">修理規約</a>をお読みください。</p>
+    <label class="choice"><input type="checkbox" id="agree"><span id="agreeTxt">修理規約と重要事項に同意します</span></label>
+    <label class="choice" id="tradeAgreeBox" hidden><input type="checkbox" id="agreeTrade">買い替えの対象とした製品は、今後、修理・保証の対象外となり、修理のお申し込みができなくなることを了承します</label>
+    <div class="err" id="e5"></div>
+    <div class="nav"><button class="btn sub" data-back="4">戻る</button><button class="btn" id="send">この内容で申し込む</button></div>
+  </section>
+
+  <!-- 完了 -->
+  <section class="card done" id="s6" hidden>
+    <div class="big" id="doneBig">お申し込みを受け付けました</div>
+    <p id="doneText"></p>
+    <p class="hint" id="doneHint" style="text-align:left">製品が届きましたら、「修理品受領について」のメールで修理番号をお知らせします。修理の進み具合は、修理番号で<a href="https://www.nissin-japan.com/pages/repair-status" target="_blank" rel="noopener">修理状況のご確認</a>ページから見られます。</p>
+<p class="hint" id="doneHintTrade" style="text-align:left" hidden>確認ができましたら、お支払い等のご案内をメールでお送りします。製品をお送りいただく必要はありません。</p>
+  </section>
+
+  <div class="foot">ご不明な点は<a href="https://www.nissin-japan.com/pages/contact" target="_blank" rel="noopener">お問い合わせフォーム</a>からご連絡ください。</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let M = null, V = null, unitSeq = 0;
+const st = { kind:'repair', repeat:false, token:'', units:[], auto:{} };
+
+google.script.run.withSuccessHandler(m => { M = m; fillMasters(); })
+  .withFailureHandler(() => { $('e1').textContent = 'ただいま画面を準備できません。時間をおいてお試しください。'; }).getMasters();
+
+function fillMasters() {
+  $('d-time').innerHTML = '<option value="">指定なし</option>' + M.times.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join('');
+  $('pays').innerHTML = M.pays.map((p, i) => '<label class="choice"><input type="radio" name="pay" id="pay' + i + '" value="' + esc(p) + '">' + esc(p) + '</label>').join('');
+  // 購入したい製品の欄は、下取り品1台ごとに syncBuy で作る（R128）
+  $('estLabel').textContent = M.estimate;
+  $('noticeText').textContent = (M.noticeText || '').trim();
+}
+
+function show(n) {
+  for (let i = 1; i <= 6; i++) $('s' + i).hidden = (i !== n);
+  document.querySelectorAll('#steps li').forEach(li => li.classList.toggle('on', +li.dataset.s === n));
+  $('steps').hidden = (n === 6);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => show(+b.dataset.back)));
+document.querySelectorAll('input[name=repeat]').forEach(r => r.addEventListener('change', () => { $('verifyBox').hidden = !$('r-yes').checked; }));
+
+document.querySelectorAll('input[name=kind]').forEach(r => r.addEventListener('change', () => { $('tradeTag').hidden = !$('k-trade').checked; }));   // 下取りを選んだら見出しに「下取り」（11/13 國頭さん）
+
+/* ---- 1 ---- */
+$('go1').addEventListener('click', () => {
+  if (!M) return;
+  $('e1').textContent = '';
+  const newKind = $('k-trade').checked ? 'trade' : 'repair';
+  if (newKind !== st.kind) { $('units').innerHTML = ''; st.units = []; document.querySelectorAll('input[data-past]').forEach(cb => cb.checked = false); }
+  st.kind = newKind;
+  $('s3title').textContent = st.kind === 'trade' ? '買い替えの対象の製品' : '修理を依頼する製品';
+  syncLead();
+  $('tradeTag').hidden = st.kind !== 'trade';   // 下取りの表示（11/13）
+  $('buyBox').hidden = st.kind !== 'trade';
+  $('estBox').hidden = st.kind === 'trade';
+  $('shipBox').hidden = st.kind === 'trade';
+  $('tradeAgreeBox').hidden = st.kind !== 'trade';
+  if (!window.__s3h) window.__s3h = $('s3hint').innerHTML;
+  $('s3hint').innerHTML = st.kind === 'trade' ? '製品をお送りいただく必要はありません。代わりに、製品の写真・購入証明書（ない場合は、いつ頃・どこで買ったか）・シリアルナンバーをご登録ください。買い替えの対象とした製品は、今後、修理・保証の対象外となり、修理のお申し込みができなくなります。' : window.__s3h;
+  $('dtLabel').textContent = 'ご返送時の配達時間帯';
+  $('dtLabel').style.display = $('d-time').style.display = (st.kind === 'trade') ? 'none' : '';
+  if (st.kind === 'trade') $('d-time').value = '';
+  $('tradeLaw').hidden = (st.kind !== 'trade');
+  if ($('r-yes').checked) {
+    const b = $('go1'); b.disabled = true; b.textContent = '確認しています…';
+    google.script.run.withSuccessHandler(r => {
+      b.disabled = false; b.textContent = '次へ';
+      if (!r.ok) { $('e1').textContent = r.message; return; }
+      st.repeat = true; st.token = r.token; V = r.view; setKnown(r); show(2);
+    }).withFailureHandler(() => { b.disabled = false; b.textContent = '次へ'; $('e1').textContent = 'ただいま確認できません。時間をおいてお試しください。'; })
+      [altMode ? 'verifyAlt' : 'verify'](altMode ? $('a-tel').value : $('v-no').value, altMode ? $('a-zip').value : $('v-key').value, altMode ? $('a-prod').value : undefined);
+  } else {
+    st.repeat = false; st.token = ''; V = null;
+    $('known').hidden = true; $('newName').hidden = false;
+    ['g-addr','g-tel','g-email'].forEach(id => $(id).hidden = false);
+    $('pastBox').hidden = true; $('pastList').innerHTML = '';
+    if (!st.units.length) addUnit();
+    show(2);
+  }
+});
+
+let LEAD = '';
+function syncLead() { $('leadBox').hidden = !LEAD || st.kind === 'trade'; }
+google.script.run.withSuccessHandler(r => { if (r && r.label) { LEAD = r.label; $('leadVal').textContent = r.label; syncLead(); } }).getLeadTime();
+let altMode = false;
+function setAlt(on) {
+  altMode = on; $('noBox').hidden = on; $('altBox').hidden = !on; $('to-alt').hidden = on; $('e1').textContent = '';
+  if (on && $('a-prod').options.length < 2) {
+    google.script.run.withSuccessHandler(list => {
+      $('a-prod').innerHTML = '<option value="">選んでください</option>' + list.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('') + '<option value="__OTHER__">上記以外の製品</option>';
+    }).getAltProducts();
+  }
+}
+$('to-alt').addEventListener('click', () => setAlt(true));
+$('to-no').addEventListener('click', () => setAlt(false));
+
+function setKnown(r) {
+  $('known').hidden = false; $('newName').hidden = true;
+  $('c-name-k').value = V.name || ''; $('c-org-k').value = V.org || '';
+  $('k-addr').textContent = (V.zip ? '〒' + V.zip + ' ' : '') + (V.addr || '');
+  $('k-tel').textContent = V.tel + (V.tel2 ? '／' + V.tel2 : '');
+  $('k-email').textContent = V.email;
+  ['addr','tel','email'].forEach(k => { $('ch-' + k).checked = false; $('g-' + k).hidden = true; });
+  if (V.time) $('d-time').value = V.time;
+  const pi = M.pays.findIndex(p => p === V.pay); if (pi >= 0) $('pay' + pi).checked = true;
+  $('units').innerHTML = ''; st.units = [];
+  const past = r.units || [];
+  $('pastBox').hidden = !past.length;
+  $('pastList').innerHTML = past.map((u, i) =>
+    '<label><input type="checkbox" data-past="' + i + '"><span><b>' + esc(u.product) + '</b>（' + esc(u.mount || '') + '）<small>S/N ' + esc(u.serial) +
+    (u.lastDone ? '　前回 ' + esc(u.lastNo) + '・' + esc(u.lastDone) + ' 完了' : (u.inRepair ? '　ただいま修理中' : '')) + '</small></span></label>').join('');
+  $('pastList').querySelectorAll('input[data-past]').forEach(cb => cb.addEventListener('change', () => {
+    const u = past[+cb.dataset.past];
+    if (cb.checked) addUnit({ product: matchOpt(u.product, M.products), mount: matchOpt(u.mount, M.mounts), camera: u.camera, serial: u.serial,
+                               past: u, key: 'p' + cb.dataset.past });
+    else removeUnitByKey('p' + cb.dataset.past);
+  }));
+  if (!past.length) addUnit();
+}
+['addr','tel','email'].forEach(k => $('ch-' + k).addEventListener('change', e => { $('g-' + k).hidden = !e.target.checked; }));
+
+/* ---- 2 ---- */
+$('zipBtn').addEventListener('click', () => {
+  const z = $('c-zip').value;
+  google.script.run.withSuccessHandler(r => { if (r.ok) { $('c-addr').value = r.address; $('c-addr').focus(); } else $('e2').textContent = '郵便番号から住所が見つかりませんでした。ご住所を入力してください。'; }).zipToAddress(z);
+});
+$('go2').addEventListener('click', () => {
+  $('e2').textContent = '';
+  const need = [];
+  const chk = (id, label) => { if (!$(id).value.trim()) need.push(label); };
+  if (st.repeat) { chk('c-name-k', 'お名前'); } else chk('c-name', 'お名前');
+  if (!$('g-addr').hidden) { chk('c-zip', '郵便番号'); chk('c-addr', 'ご住所'); }
+  if (!$('g-tel').hidden) chk('c-tel', 'お電話番号');
+  if (!$('g-email').hidden) {
+    chk('c-email', 'メールアドレス');
+    const a = $('c-email').value.trim().toLowerCase(), b = $('c-email2').value.trim().toLowerCase();
+    if (a && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a)) { $('e2').textContent = 'メールアドレスの形をご確認ください。'; return; }
+    if (a !== b) { $('e2').textContent = '確認用のメールアドレスが一致しません。'; return; }
+  }
+  if (!$('g-addr').hidden && $('c-addr').value.trim() && !/[0-9０-９一二三四五六七八九十]/.test($('c-addr').value)) { $('e2').textContent = 'ご住所に番地までご入力ください。'; return; }
+  if (need.length) { $('e2').textContent = need.join('・') + 'を入力してください。'; return; }
+  show(3);
+});
+
+/* ---- 3 製品 ---- */
+function matchOpt(val, opts) {
+  if (!val) return '';
+  const exact = opts.find(o => o === val); if (exact) return exact;
+  const key = s => String(s).normalize('NFKC').replace(/\s/g, '').match(/^[A-Za-z0-9\-]+(II|Ⅱ)?/);
+  const k = key(val); if (!k) return opts.find(o => o.indexOf(val) >= 0) || '';
+  const cands = opts.filter(o => { const ko = key(o); return ko && ko[0].toUpperCase() === k[0].toUpperCase(); });
+  return cands[0] || '';
+}
+function optHtml(opts, sel, ph) { return '<option value="">' + (ph || '選んでください') + '</option>' + opts.map(o => '<option value="' + esc(o) + '"' + (o === sel ? ' selected' : '') + '>' + esc(o) + '</option>').join(''); }
+
+function addUnit(pre) {
+  pre = pre || {};
+  const last = st.units.length ? readUnit(st.units[st.units.length - 1]) : null;
+  const id = 'u' + (++unitSeq);
+  st.units.push(id);
+  const d = document.createElement('div');
+  d.className = 'unit'; d.id = id; if (pre.key) d.dataset.key = pre.key;
+  const product = pre.product !== undefined ? pre.product : (last ? last.product : '');
+  const mount = pre.mount !== undefined ? pre.mount : (last ? last.mount : '');
+  const camera = pre.camera !== undefined ? pre.camera : (last ? last.camera : '');
+  d.innerHTML =
+    '<h3><span class="uno"></span><button type="button" class="link" data-del>この製品を外す</button></h3>' +
+    (pre.past ? '<div class="hint">前回の修理：' + esc(pre.past.lastNo) + (pre.past.lastDone ? '（' + esc(pre.past.lastDone) + ' 完了）' : '') + '</div>' : '') +
+    (st.kind === 'trade' && (M.trade || []).length ? tradeHtml(product) : '<label class="f req">製品名</label><select data-k="product">' + optHtml(M.products, product) + '</select>') +
+    '<div class="row"><div data-mountbox><label class="f req">マウント</label><select data-k="mount">' + optHtml(M.mounts, mount) + '</select></div>' +
+    '<div data-serialbox' + (st.kind === 'trade' ? ' hidden' : '') + '><label class="f req" data-seriallabel>シリアル番号</label><input type="text" data-k="serial" value="' + esc(pre.serial || '') + '"></div></div>' + (st.kind === 'trade' ? '<div data-tradebox></div>' : '') +   // 下取りはシリアル番号を聞かない（11/11）
+    '<div data-camerabox><label class="f req">お使いのカメラ</label><input type="text" data-k="camera" placeholder="例：Nikon Z8" value="' + esc(camera) + '"></div>' +
+    '<div data-repaironly' + (st.kind === 'trade' ? ' hidden' : '') + '>' +
+    '<label class="f req">不具合の内容（あてはまるものすべて）</label><div class="checks">' +
+      M.symptoms.map((s, i) => '<label><input type="checkbox" data-sym value="' + esc(s) + '"> ' + esc(s) + '</label>').join('') +
+      '<label>その他：<input type="text" data-k="symOther" style="margin-top:4px"></label></div>' +
+    '<label class="f req">「リセット」などを試されましたか</label><select data-k="reset">' + optHtml(M.resets, '') + '</select></div>' +
+    (st.kind === 'repair' ? histHtml(pre.past) : '') +
+    (st.kind === 'repair' && M.loan ? '<div data-loanbox hidden class="checks" style="margin-top:8px"><label><input type="checkbox" data-k="loan"> ' + esc(M.loan) + '（病院・医院向け）</label></div>' : '');
+  $('units').appendChild(d);
+  d.querySelector('[data-del]').addEventListener('click', () => {
+    if (d.dataset.key) { const cb = document.querySelector('input[data-past="' + d.dataset.key.slice(1) + '"]'); if (cb) cb.checked = false; }
+    removeUnit(id);
+  });
+  const ps = d.querySelector('[data-k=product]');
+  const tc = d.querySelector('[data-k=tcat]'), tm = d.querySelector('[data-k=tmodel]');
+  if (tc) {   // 下取り：①メーカーと種類 → ②製品名 を選ぶと、記録する製品名（product）が決まる
+    const curT = () => (M.trade || []).find(x => x.c === tc.value && x.n === tm.value);
+    const setP = () => { const t = curT(); d.dataset.gmount = genuineMount(t); ps.value = tradeValue(t); ps.dispatchEvent(new Event('change')); };
+    d.dataset.gmount = genuineMount(curT());
+    tc.addEventListener('change', () => { tm.innerHTML = modelOpts(tc.value, ''); setP(); });
+    tm.addEventListener('change', setP);
+  }
+  const loanSync = () => { const lb = d.querySelector('[data-loanbox]'); if (lb) lb.hidden = !/MF18/.test(ps.value); };
+  ps.addEventListener('change', loanSync); loanSync();
+  const mountSync = () => {   // ライトスタンド・アクセサリーはマウントとカメラの入力を出さない（マウントは「マウントなし」）。下取りはカメラを出さない
+    // 下取りでカメラメーカー純正のストロボ（キヤノン・ニコンなど）は、マウントを聞かずにそのメーカー用で記録する（11/11）
+    const nm = NOMOUNT.test(ps.value), gm = d.dataset.gmount || '', ms = d.querySelector('[data-k=mount]');
+    d.querySelector('[data-mountbox]').hidden = nm || !!gm || (!!d.querySelector('[data-k=tcat]') && !ps.value);   // 下取りで製品をまだ選んでいないときも出さない
+    if (nm) ms.value = NOMOUNT_VAL; else if (gm) ms.value = gm; else if (ms.value === NOMOUNT_VAL || d.dataset.mauto === '1') ms.value = '';
+    d.dataset.mauto = (nm || gm) ? '1' : '';
+    d.querySelector('[data-camerabox]').hidden = nm || st.kind === 'trade';
+  };
+  ps.addEventListener('change', mountSync); mountSync();
+  if (st.kind === 'trade') { ps.addEventListener('change', () => tradeSync(d)); tradeSync(d); }
+  d.querySelectorAll('input[name=h' + id + ']').forEach(r => r.addEventListener('change', () => syncPrev(d)));
+  syncPrev(d);
+  if (window.__PRE && st.kind === 'repair' && !st.preDone && !pre.past) { st.preDone = true; applyPre(d); }
+  renumber();
+}
+
+/** かんたん症状チェックでお選びいただいた製品名・不具合の内容を、選択済みにする（11/24）。リセットは診断済みなので「選択不要」。 */
+function applyPre(d) {
+  const P = window.__PRE || {}, got = [];
+  const nk = s => String(s || '').normalize('NFKC').toUpperCase().replace(/[\s\-‐－ー―]/g, '');
+  const tag = el => { if (el && !el.querySelector('.pre')) el.insertAdjacentHTML('beforeend', '<span class="pre">選択済み（症状チェック）</span>'); };
+  const ps = d.querySelector('[data-k=product]');
+  if (P.p && ps) {
+    const k = nk(P.p);
+    const o = M.products.find(x => { const n = nk(x); return n.indexOf(k) === 0 && !/\d/.test(n.charAt(k.length) || ''); });
+    if (o) { ps.value = o; ps.dispatchEvent(new Event('change')); tag(ps.previousElementSibling); got.push('製品名'); }
+  }
+  let nsym = 0;
+  (P.s || []).forEach(w => d.querySelectorAll('input[data-sym]').forEach(cb => { if (cb.value.indexOf(w) >= 0 && !cb.checked) { cb.checked = true; nsym++; } }));
+  if (nsym) { tag(d.querySelector('input[data-sym]').closest('.checks').previousElementSibling); got.push('不具合の内容'); }
+  const rs = d.querySelector('[data-k=reset]'), ro = (M.resets || []).find(x => /^選択不要/.test(x));
+  if (rs && ro && got.length) { rs.value = ro; tag(rs.previousElementSibling); got.push('リセットの確認（診断済みのため「選択不要」）'); }
+  if (got.length) d.querySelector('h3').insertAdjacentHTML('afterend', '<div class="prenote">「故障かなと思ったら」（かんたん症状チェック）でお選びいただいた内容が、すでに入っています：' + got.join('・') + '。内容が違うときは変更してください。マウント・お使いのカメラなど、赤字のない項目をご入力・ご選択ください。</div>');
+}
+/** 大きな写真は長辺2000pxのJPEGに縮めてから送る。 */
+function shrink(f) {
+  return new Promise(res => {
+    const rd = new FileReader();
+    rd.onload = () => {
+      const url = rd.result;
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1500000) { res({ mime: f.type, data: url.split(',')[1] }); return; }
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+      };
+      img.onerror = () => res({ mime: f.type, data: url.split(',')[1] });
+      img.src = url;
+    };
+    rd.readAsDataURL(f);
+  });
+}
+function histHtml(past) {
+  const n = 'h' + 'u' + unitSeq;
+  if (past && !past.recent) return '<input type="hidden" data-k="historyFixed" value="old">';
+  if (past && past.recent) {
+    return '<label class="f req">前回の修理から6か月以内です。今回の不具合は前回と同じ箇所ですか</label>' +
+      '<label class="choice"><input type="radio" name="' + n + '" value="same">同じ箇所（再修理）</label>' +
+      '<label class="choice"><input type="radio" name="' + n + '" value="diff">別の箇所</label>' +
+      '<input type="hidden" data-k="prevFixed" value="' + esc(past.lastNo) + '">';
+  }
+  return '<label class="f req">この製品の修理歴</label>' +
+    '<label class="choice"><input type="radio" name="' + n + '" value="first" checked>はじめての修理</label>' +
+    '<label class="choice"><input type="radio" name="' + n + '" value="old">前回の修理から6か月以上たっている</label>' +
+    '<label class="choice"><input type="radio" name="' + n + '" value="diff">6か月以内に修理した（別の箇所）</label>' +
+    '<label class="choice"><input type="radio" name="' + n + '" value="same">6か月以内に修理した（同じ箇所・再修理）</label>' +
+    '<div data-prevbox hidden><label class="f req">前回の修理番号</label><input type="text" data-k="prevNo" placeholder="R261106-1"></div>';
+}
+function syncPrev(d) {
+  const box = d.querySelector('[data-prevbox]'); if (!box) return;
+  const sel = d.querySelector('input[name=h' + d.id + ']:checked');
+  box.hidden = !(sel && sel.value === 'same');
+}
+function removeUnit(id) { const el = $(id); if (el) el.remove(); st.units = st.units.filter(x => x !== id); renumber(); }
+function removeUnitByKey(key) { const el = document.querySelector('.unit[data-key="' + key + '"]'); if (el) removeUnit(el.id); }
+function renumber() { st.units.forEach((id, i) => { const el = $(id); if (el) el.querySelector('.uno').textContent = (i + 1) + '台目'; }); }
+$('addUnit').addEventListener('click', () => addUnit());
+
+/** 下取りの製品選び（11/11）。一覧は「製品リスト」シート（M.trade：{c:'メーカー 種類', m:メーカー, k:種類, n:製品名}）。
+ *  ①メーカーと種類 → ②製品名 の2段階。今のフォームにあるニッシンの製品はフォームの名前で記録し、それ以外は「メーカー 製品名」に印を付けて記録する */
+function tradeCats() { const s = []; (M.trade || []).forEach(t => { if (s.indexOf(t.c) < 0) s.push(t.c); }); return s; }
+function modelOpts(cat, sel) { return optHtml((M.trade || []).filter(x => x.c === cat).map(x => x.n), sel, cat ? '選んでください' : '先にメーカーと種類を選んでください'); }
+function tradeKey(s) { return String(s).replace(/※.*$/, '').replace(/（[^）]*）|【[^】]*】|\s/g, ''); }
+function tradeValue(t) {
+  if (!t) return '';
+  if (t.m === 'ニッシン') { const hit = M.products.find(o => tradeKey(o) === tradeKey(t.n)); if (hit) return hit; return 'ニッシン ' + t.n + '（下取り）' + (t.k === 'ストロボ' ? '【ストロボ】' : '【アクセサリー】'); }
+  return '【下取りできる他社製品】' + t.m + ' ' + t.n + '【ストロボ】';
+}
+const GENUINE = ['キヤノン', 'ニコン', 'ソニー', '富士フイルム', 'オリンパス', 'パナソニック'];
+/** カメラメーカー純正のストロボなら、そのメーカー用のマウント（フォームの選択肢）を返す。それ以外は ''（マウントを選んでもらう） */
+function genuineMount(t) {
+  if (!t) return '';
+  const g = GENUINE.find(x => t.m.indexOf(x) === 0);
+  return g ? (M.mounts.find(o => o.indexOf(g) >= 0) || '') : '';
+}
+function tradeHtml(product) {
+  const t = product ? (M.trade || []).find(x => tradeValue(x) === product) : null;
+  return '<label class="f req">メーカーと種類</label><select data-k="tcat">' + optHtml(tradeCats(), t ? t.c : '') + '</select>' +
+    '<label class="f req">製品名</label><select data-k="tmodel">' + modelOpts(t ? t.c : '', t ? t.n : '') + '</select>' +
+    '<div class="hint">一覧にない製品は、買い替えの対象になりません。</div>' +
+    '<input type="hidden" data-k="product" value="' + esc(t ? product : '') + '">';
+}
+/** マウントを選ばない製品（ライトスタンド・レフホルダー・フリーチルター）。マウントは「マウントなし」で記録する */
+const NOMOUNT = /【カーボン製品】|【アクセサリー】/;
+const NOMOUNT_VAL = 'マウントなし';
+/* ---- 下取り：写真とシリアル（製品は送らない。11/24） ---- */
+const TRADE_PH = {};   // 台ごとの写真 { 台のid: [ {id, name}, ... ] }
+function tradeSpec(product) {   // サーバーの tradeSpec_ と同じ
+  const t = String(product || ''), STR = ['製品全体', 'シリアルナンバーの表示部分'];
+  const hint = 'スマホで撮った写真をそのまま選べます。';
+  if (/他社製品/.test(t)) return { key: 'other', serial: 'opt', photos: STR, hint: hint + 'シリアルナンバーの文字が読めるように写してください。' };
+  if (/【ストロボ】|【コマンダー】|Air10s|AirR/.test(t)) return { key: 'strobe', serial: 'req', photos: STR, hint: hint + 'シリアルナンバーの文字が読めるように写してください。' };
+  if (/FT-01/.test(t)) return { key: 'ft01', serial: 'none', photos: ['全体', 'ロゴのアップ'], hint: hint };
+  if (/レフホルダー|RH-100C/.test(t)) return { key: 'rh', serial: 'none', photos: ['全体', 'ロゴのアップ', 'ダボ（先端）のアップ（1か所目）', 'ダボ（先端）のアップ（2か所目）'], hint: hint + 'ダボは、先端のゴム部分を、近づけて写してください。' };
+  return { key: 'stand', serial: 'none', photos: ['全体', 'ロゴのアップ', 'ダボ（先端）のアップ'], hint: hint + 'ダボは、先端のゴム部分を、近づけて写してください。' };
+}
+function tradeSync(d) {
+  const box = d.querySelector('[data-tradebox]'); if (!box) return;
+  const prod = d.querySelector('[data-k=product]').value;
+  const sb = d.querySelector('[data-serialbox]'), sl = d.querySelector('[data-seriallabel]');
+  if (!prod) { box.innerHTML = ''; sb.hidden = true; return; }
+  const sp = tradeSpec(prod);
+  sb.hidden = sp.serial === 'none';
+  sl.className = 'f ' + (sp.serial === 'req' ? 'req' : 'opt'); sl.textContent = sp.serial === 'req' ? 'シリアルナンバー' : 'シリアルナンバー（分かれば）';
+  if (d.dataset.specKey !== sp.key) { TRADE_PH[d.id] = []; d.dataset.specKey = sp.key; }
+  const got = TRADE_PH[d.id] || [];
+  box.innerHTML = '<label class="f req">写真（' + sp.photos.length + '枚）</label><div class="hint">' + esc(sp.hint) + '</div>' +
+    sp.photos.map((lb, i) => '<div class="ph" data-ph="' + i + '"><span class="f">' + (i + 1) + '. ' + esc(lb) + '</span><input type="file" accept="image/*" data-phfile><div class="phs" data-phstate>' + (got[i] ? '✓ ' + esc(got[i].name) : '') + '</div></div>').join('') +
+    '<div style="margin-top:8px"><button type="button" data-qr style="background:#fff;border:1.5px solid #0b5cad;color:#0b5cad;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:14px">スマホで撮影する（QRコードを表示）</button><div data-qrbox hidden></div><details style="margin-top:10px;font-size:13px"><summary style="cursor:pointer;color:#0b5cad;font-weight:700">Androidで、Chromeでうまく開けない・撮影できないとき</summary><ol style="margin:8px 0 0;padding-left:20px;line-height:1.7"><li>Playストアで「Firefox」（無料）をインストールします。ログインは不要です。</li><li>Firefoxを開き、右上の「︙」→「設定」→「QRコードをスキャン」で、この画面のQRコードを読み取ります。見当たらないときは、この画面のURLをスマホに送り、Firefoxのアドレス欄に貼り付けて開いてください。</li><li>開いたページで「撮影」を押し、カメラの使用を許可して撮影します。写真はこの画面に反映されます。</li></ol></details></div>' + proofHtml(d.id);
+  box.querySelectorAll('[data-ph]').forEach(el => {
+    const i = +el.dataset.ph, state = el.querySelector('[data-phstate]');
+    el.querySelector('[data-phfile]').addEventListener('change', e => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      state.textContent = '送っています…';
+      shrink(f).then(x => google.script.run.withSuccessHandler(r => {
+        if (r.ok) { (TRADE_PH[d.id] = TRADE_PH[d.id] || [])[i] = { id: r.id, name: r.name }; state.textContent = '✓ ' + r.name; }
+        else { state.textContent = r.message; }
+      }).withFailureHandler(() => { state.textContent = '添付できませんでした。時間をおいてお試しください。'; })
+        .uploadProof({ kind: 'trade', label: sp.photos[i], name: f.name, mime: x.mime, data: x.data }));
+    });
+  });
+  setupQr(d, sp);
+  setupProof(d);
+}
+const TRADE_PR = {};   // 台ごとの購入証明書 { 台のid: { files:[{id,name}], none, when, where, cond } }
+function proofHtml(id) {
+  const s = TRADE_PR[id] = TRADE_PR[id] || { files: [], none: false, when: '', where: '', cond: '' };
+  return '<div style="margin-top:16px;border-top:1px solid #d8dde3;padding-top:12px"><label class="f req">購入証明書</label><div class="hint">領収書・納品書・注文確認の画面など（写真またはPDF・3点まで）。</div>' +
+    '<div data-tpyes' + (s.none ? ' hidden' : '') + '><input type="file" data-tpfile accept="image/*,application/pdf" multiple><div class="phs" data-tplist>' + s.files.map(x => '✓ ' + esc(x.name)).join('<br>') + '</div></div>' +
+    '<label class="choice" style="margin-top:8px"><input type="checkbox" data-tpnone' + (s.none ? ' checked' : '') + '>購入証明書がありません</label>' +
+    '<div data-tpno' + (s.none ? '' : ' hidden') + '><span class="f req">いつ頃買いましたか</span><input data-tpwhen placeholder="例：2019年ごろ" value="' + esc(s.when) + '"><span class="f req">どこで買いましたか</span><input data-tpwhere placeholder="例：○○カメラ、Amazon" value="' + esc(s.where) + '"><span class="f req">新品か中古か</span><select data-tpcond>' + ['', '新品で買った', '中古で買った', '譲り受けた'].map(o => '<option value="' + o + '"' + (o === s.cond ? ' selected' : '') + '>' + (o || '選んでください') + '</option>').join('') + '</select></div></div>';
+}
+function setupProof(d) {
+  const s = TRADE_PR[d.id], q = k => d.querySelector('[' + k + ']');
+  if (!s || !q('data-tpfile')) return;
+  q('data-tpnone').addEventListener('change', e => { s.none = e.target.checked; q('data-tpyes').hidden = s.none; q('data-tpno').hidden = !s.none; });
+  q('data-tpwhen').addEventListener('input', e => { s.when = e.target.value.trim(); });
+  q('data-tpwhere').addEventListener('input', e => { s.where = e.target.value.trim(); });
+  q('data-tpcond').addEventListener('change', e => { s.cond = e.target.value; });
+  q('data-tpfile').addEventListener('change', e => {
+    const files = [...e.target.files].slice(0, Math.max(0, 3 - s.files.length)); e.target.value = '';
+    const list = q('data-tplist');
+    if (!files.length) { list.textContent = '添付は3点までです。'; return; }
+    let left = files.length; const errs = [];
+    list.textContent = '送っています…';
+    const fin = () => { if (--left === 0) list.innerHTML = s.files.map(x => '✓ ' + esc(x.name)).join('<br>') + (errs.length ? '<br><span style="color:var(--warn)">' + esc(errs.join(' ')) + '</span>' : ''); };
+    files.forEach(f => shrink(f).then(x => google.script.run.withSuccessHandler(r => { if (r.ok) s.files.push({ id: r.id, name: r.name }); else errs.push(r.message); fin(); })
+      .withFailureHandler(() => { errs.push('添付できませんでした。時間をおいてお試しください。'); fin(); })
+      .uploadProof({ kind: 'trade', label: '購入証明書', name: f.name, mime: x.mime, data: x.data })));
+  });
+}
+/** パソコンの画面にQRコードを出し、スマホで撮った写真を受け取る（11/24） */
+function setupQr(d, sp) {
+  const btn = d.querySelector('[data-qr]'), qb = d.querySelector('[data-qrbox]'); if (!btn) return;
+  const LABEL = 'スマホで撮影する（QRコードを表示）';
+  btn.addEventListener('click', () => {
+    btn.disabled = true; btn.textContent = 'QRコードを作っています…';
+    google.script.run.withSuccessHandler(r => {
+      btn.disabled = false; btn.textContent = LABEL; qb.hidden = false;
+      if (!r || !r.ok) { qb.textContent = 'QRコードを作れませんでした。時間をおいてお試しください。'; return; }
+      let svg = '';
+      try { const q = qrcode(0, 'M'); q.addData(r.url); q.make(); svg = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { svg = ''; }
+      qb.innerHTML = '<div style="border:1px solid #d8dde3;border-radius:8px;padding:12px;margin-top:8px;background:#fff"><div style="font-weight:700">スマホのカメラで、このQRコードを読み取ってください</div><div style="width:200px;max-width:100%;margin:8px 0">' + svg + '</div><div class="hint">スマホで写真を撮ると、この画面に自動で入ります（QRコードは6時間使えます）。</div><div class="hint" data-qrstate></div></div>';
+      const ss = qb.querySelector('[data-qrstate]');
+      if (!svg) ss.textContent = 'QRコードを表示できませんでした。上の「ファイルを選択」からお選びください。';
+      const tick = () => {
+        if (!document.body.contains(qb)) return;
+        google.script.run.withSuccessHandler(p => {
+          if (p && p.ok) {
+            const keys = Object.keys(p.done || {}), got = TRADE_PH[d.id] = TRADE_PH[d.id] || [];
+            keys.forEach(k => { const i = +k; if (!got[i] || got[i].id !== p.done[k].id) { got[i] = { id: p.done[k].id, name: p.done[k].name }; const s = d.querySelector('[data-ph="' + i + '"] [data-phstate]'); if (s) s.textContent = '✓ スマホから送信済み'; }
+              const th = p.done[k].th; if (th) { const box = d.querySelector('[data-ph="' + i + '"]'); if (box) { let im = box.querySelector('img.phth'); if (!im) { im = document.createElement('img'); im.className = 'phth'; im.alt = ''; im.style.cssText = 'display:block;max-width:160px;max-height:160px;border-radius:6px;margin-top:6px;border:1px solid #d8dde3'; box.appendChild(im); } if (im.src !== th) im.src = th; } } });
+            ss.textContent = keys.length + ' / ' + sp.photos.length + ' 枚、届いています。';
+            if (keys.length >= sp.photos.length) { ss.textContent = 'すべて届きました。'; return; }
+          }
+          setTimeout(tick, 3000);
+        }).withFailureHandler(() => setTimeout(tick, 5000)).phonePoll(r.token);
+      };
+      setTimeout(tick, 3000);
+    }).withFailureHandler(() => { btn.disabled = false; btn.textContent = LABEL; qb.hidden = false; qb.textContent = 'QRコードを作れませんでした。'; }).phoneStart(sp.photos);
+  });
+}
+/** スマホでQRコードから開いたときの撮影画面（11/24） */
+function mkThumb(file) {
+  return new Promise(function (ok) {
+    try { const im = new Image(), u = URL.createObjectURL(file); im.onload = function () { const r = Math.min(1, 160 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.5)); }; im.onerror = function () { ok(''); }; im.src = u; } catch (e) { ok(''); }
+  });
+}
+function startPhone(token) {
+  const w = document.querySelector('.wrap'); if (!w) return;
+  w.innerHTML = '<style>.pcam{display:block;background:#1565c0;color:#fff;border-radius:10px;padding:14px 0;text-align:center;font-weight:700;font-size:18px;margin-top:8px;cursor:pointer}.pcam input{display:none}.pth{width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin-top:8px;background:#eee;display:none}.pslot{background:#fff;border:2px dashed #bbb;border-radius:10px;padding:10px;margin-top:12px}.pslot.done{border:2px solid #2e7d32}</style><div class="brand">NISSIN JAPAN</div><h1 style="font-size:20px">写真をお送りください</h1><div id="phone-body" class="card"><p>読み込んでいます…</p></div>';
+  google.script.run.withSuccessHandler(r => {
+    const b = document.getElementById('phone-body');
+    if (!r.ok) { b.innerHTML = '<p>' + esc(r.message) + '</p>'; return; }
+    b.innerHTML = '<p class="hint">「撮る」を押すとカメラが起動します。撮るとすぐ送られ、パソコンの画面に入ります。</p>' +
+      r.labels.map((lb, i) => '<div class="pslot' + (r.done.indexOf(i) >= 0 ? ' done' : '') + '" data-pi="' + i + '"><div style="font-weight:700">' + (i + 1) + '. ' + esc(lb) + '</div><img class="pth" alt=""><label class="pcam"><input type="file" accept="image/*" capture="environment"><span class="pbtn">' + (r.done.indexOf(i) >= 0 ? '撮り直す' : '撮る') + '</span></label><div class="phs" style="margin-top:6px">' + (r.done.indexOf(i) >= 0 ? '✓ 送信済み' : '') + '</div></div>').join('') + '<p id="phone-end" class="hint"></p>';
+    const check = () => { const all = b.querySelectorAll('.phs'); let ok = 0; all.forEach(s => { if (/^✓/.test(s.textContent)) ok++; }); document.getElementById('phone-end').textContent = ok >= all.length ? 'すべて送れました。パソコンの画面にお戻りください。' : ''; };
+    b.querySelectorAll('[data-pi]').forEach(el => {
+      const i = +el.dataset.pi, s = el.querySelector('.phs'), th = el.querySelector('.pth'), bt = el.querySelector('.pbtn');
+      el.querySelector('input').addEventListener('change', e => {
+        const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+        try { th.src = URL.createObjectURL(f); th.style.display = 'block'; } catch (er) {}
+        s.textContent = '送っています…'; el.classList.remove('done');
+        mkThumb(f).then(tm => shrink(f).then(x => google.script.run.withSuccessHandler(rr => { s.textContent = rr.ok ? '✓ 送信済み' : rr.message; if (rr.ok) { el.classList.add('done'); bt.textContent = '撮り直す'; } check(); })
+          .withFailureHandler(() => { s.textContent = '送れませんでした。もう一度「撮る」を押してください。'; })
+          .phoneUpload(token, i, { name: f.name, mime: x.mime, data: x.data, th: tm })));
+      });
+    });
+    check();
+  }).phoneInfo(token);
+}
+function readUnit(id) {
+  const d = $(id); if (!d) return null;
+  const v = k => { const el = d.querySelector('[data-k=' + k + ']'); return el ? (el.type === 'checkbox' ? el.checked : el.value.trim()) : ''; };
+  const h = d.querySelector('input[name=h' + id + ']:checked');
+  let history = v('historyFixed') || (h ? h.value : '');
+  const trade = st.kind === 'trade', noCam = trade || NOMOUNT.test(v('product'));
+  return {
+    product: v('product'), mount: v('mount'), serial: v('serial'), camera: noCam ? '' : v('camera'),
+    reset: trade ? (M.resets.find(s => /選択不要/.test(s)) || '選択不要（下取りなど）') : v('reset'),
+    symptoms: trade ? [M.symptoms.find(s => /^選択不要/.test(s)) || '選択不要'] : [...d.querySelectorAll('input[data-sym]:checked')].map(x => x.value),
+    symptomOther: trade ? '' : v('symOther'),
+    history: history, prevNo: history === 'same' ? (v('prevFixed') || v('prevNo')) : '', loan: v('loan') === true,
+    vid: (st.auto[id] && st.auto[id].sn === v('serial') && st.auto[id].vid) || '',
+    photos: trade ? (TRADE_PH[id] || []).map(x => x ? { id: x.id } : null) : [],
+    tproof: trade ? (TRADE_PR[id] || { files: [] }) : null
+  };
+}
+$('go3').addEventListener('click', () => {
+  $('e3').textContent = '';
+  if (!st.units.length) { $('e3').textContent = '製品を1台以上入れてください。'; return; }
+  if (st.kind === 'trade' && st.units.length > 3) { $('e3').textContent = '買い替えは、一度に3台までお申し込みいただけます。'; return; }   // R128（11/13 國頭さん決定。サーバー側は TRADE_MAX_UNITS）
+  for (let i = 0; i < st.units.length; i++) {
+    const u = readUnit(st.units[i]);
+    const miss = [];
+    if (!u.product) miss.push('製品名'); if (!u.mount) miss.push('マウント'); if (!u.serial && st.kind !== 'trade') miss.push('シリアル番号');
+    if (st.kind === 'trade' && u.product) { const sp = tradeSpec(u.product); if (sp.serial === 'req' && !u.serial) miss.push('シリアルナンバー'); if (u.photos.filter(Boolean).length < sp.photos.length) miss.push('写真（' + sp.photos.length + '枚）'); const tp = u.tproof || {}; if (!tp.none && !(tp.files || []).length) miss.push('購入証明書（ない場合は「購入証明書がありません」にチェック）'); if (tp.none && (!tp.when || !tp.where || !tp.cond)) miss.push('購入時期・購入場所・新品か中古か'); }
+    if (st.kind === 'repair') {
+      if (!u.camera && !NOMOUNT.test(u.product)) miss.push('お使いのカメラ');
+      if (!u.symptoms.length && !u.symptomOther) miss.push('不具合の内容'); if (!u.reset) miss.push('リセットの確認');
+    }
+    if (st.kind === 'repair' && !u.history) miss.push('前回と同じ箇所か');
+    if (u.history === 'same' && !u.prevNo) miss.push('前回の修理番号');
+    if (miss.length) { $('e3').textContent = (i + 1) + '台目：' + miss.join('・') + (st.kind === 'trade' ? 'を、ご入力・ご添付ください。' : 'を入力してください。'); return; }
+  }
+  if (st.kind === 'repair') {   // 下取りに出された製品は修理をお受けできない（11/24）
+    const sns = st.units.map(id => readUnit(id).serial);
+    google.script.run.withSuccessHandler(bad => {
+      if (bad && bad.length) { $('e3').textContent = 'シリアルナンバー ' + bad.join('・') + ' の製品は、下取りに出された製品のため、修理をお受けできません。ご不明な点は、お問い合わせフォームからご連絡ください。'; return; }
+      refreshCollect(); syncBuy(); show(4);
+    }).withFailureHandler(() => { refreshCollect(); syncBuy(); show(4); }).checkTraded(sns);
+    return;
+  }
+  refreshCollect(); syncBuy();
+  show(4);
+});
+
+/* ---- 送料（元払い / 着払い・自動照合 / 着払い・事前照合） ---- */
+const CONTACT = 'https://www.nissin-japan.com/pages/contact';
+document.querySelectorAll('input[name=ship]').forEach(r => r.addEventListener('change', syncShip));
+function shipMode() { return (document.querySelector('input[name=ship]:checked') || {}).value || ''; }
+function syncShip() {
+  const m = shipMode();
+  $('autoPanel').hidden = m !== 'auto';
+  $('manualPanel').hidden = m !== 'manual';
+  if (m === 'auto') renderAuto();
+}
+/* 4の画面に入るたびに、当社の記録（出荷・修理完了・交換）で1か月以内かを確かめ直す */
+function refreshCollect() {
+  st.units.forEach(id => { st.auto[id] = st.auto[id] || { proofs: [], buyDate: '', vid: '', res: null, rec: null }; st.auto[id].rec = null; });
+  Object.keys(st.auto).forEach(id => { if (st.units.indexOf(id) < 0) delete st.auto[id]; });
+  renderAuto(); renderOrigin();
+  const sns = st.units.map(id => readUnit(id).serial);
+  google.script.run.withSuccessHandler(res => {
+    st.units.forEach((id, i) => { st.auto[id].rec = res[i] || {}; });
+    renderAuto(); renderOrigin();
+  }).withFailureHandler(() => { st.units.forEach(id => { st.auto[id].rec = {}; }); renderAuto(); renderOrigin(); }).checkCollect(sns);
+}
+/* 国内販売品の確認（修理のときだけ表示）。海外向け → 有償修理、記録なし → 到着後に確認 */
+const ORIGIN_MSG = {
+  overseas: 'この製品は日本国外向けに出荷された製品のため、保証修理は適用できません。修理は有償修理としてお受けします。',
+  unknown: '当社の国内出荷記録と照合できませんでした。国内正規品でない可能性があり、保証修理を受けられない場合があります（到着後に確認します）。シリアル番号に誤りがないかもご確認ください。'
+};
+function originMsg(id) {
+  const a = st.auto[id];
+  if (st.kind !== 'repair' || !a || !a.rec || !a.rec.origin || a.rec.origin === 'jp') return '';
+  return ORIGIN_MSG[a.rec.origin] || '';
+}
+function renderOrigin() {
+  const box = $('originBox');
+  const items = st.units.map((id, i) => {
+    const m = originMsg(id); if (!m) return '';
+    const u = readUnit(id);
+    return '<div class="res-ng"><b>' + (i + 1) + '台目（S/N ' + esc(u.serial) + '）</b><br>' + esc(m) + '</div>';
+  }).filter(Boolean);
+  box.className = items.length ? 'danger' : '';
+  box.innerHTML = items.length ? '<label class="f">シリアル番号の確認</label>' + items.join('') : '';
+}
+function autoOk(id) { const a = st.auto[id]; return !!a && ((a.rec && a.rec.status === 'ok') || (!!a.vid && a.sn === readUnit(id).serial)); }
+function renderAuto() {
+  if (shipMode() !== 'auto') return;
+  const box = $('autoUnits');
+  box.innerHTML = '';
+  st.units.forEach((id, i) => {
+    const a = st.auto[id], u = readUnit(id);
+    const el = document.createElement('div'); el.className = 'unit';
+    let h = '<h3>' + (i + 1) + '台目　' + esc(String(u.product).split('※')[0].trim()) + '　S/N ' + esc(u.serial) + '</h3>';
+    if (!a.rec) h += '<div class="hint">確認しています…</div>';
+    else if (a.rec.status === 'ok') h += '<div class="res-ok">✓ 当社の記録で確認できました（' + esc(a.rec.reason) + '）。購入証明書の添付は不要です。</div>';
+    else if (a.rec.origin === 'overseas') h += '<div class="res-ng">この製品は日本国外向けに出荷された製品のため、着払いはご利用いただけません。元払いをお選びください。</div>';
+    else {
+      h += '<div data-own>' +
+        '<span class="f">購入証明書（写真またはPDF・3点まで）</span><input type="file" data-proof accept="image/*,application/pdf" multiple>' +
+        '<div class="proofs" data-prooflist>' + a.proofs.map(x => '✓ ' + esc(x.name)).join('<br>') + '</div>' +
+        '<span class="f">ご購入日</span><input type="date" data-buy value="' + esc(a.buyDate) + '"><br>' +
+        '<button type="button" class="btn sub" data-verify>照合する</button></div>' +
+        '<div data-res>' + resHtml(a) + '</div>';
+    }
+    el.innerHTML = h;
+    box.appendChild(el);
+    const q = s => el.querySelector(s);
+    if (q('[data-proof]')) q('[data-proof]').addEventListener('change', e => uploadFiles(a, e.target, q('[data-prooflist]')));
+    if (q('[data-buy]')) q('[data-buy]').addEventListener('change', e => { a.buyDate = e.target.value; a.vid = ''; a.res = null; q('[data-res]').innerHTML = ''; renderAll(); });
+    if (q('[data-verify]')) q('[data-verify]').addEventListener('click', e => {
+      const b = e.target;
+      if (!a.proofs.length) { a.res = { ok: false, status: 'nofile', message: '購入証明書を添付してください。' }; q('[data-res]').innerHTML = resHtml(a); return; }
+      if (!a.buyDate) { a.res = { ok: false, status: 'nodate', message: 'ご購入日を入力してください。' }; q('[data-res]').innerHTML = resHtml(a); return; }
+      b.disabled = true; b.textContent = '照合しています…（10秒ほど）';
+      google.script.run.withSuccessHandler(r => {
+        a.res = r; a.vid = r.ok ? r.vid : ''; a.sn = u.serial;
+        renderAuto();
+      }).withFailureHandler(() => { a.res = { ok: false, status: 'busy', message: 'ただいま照合できません。少し時間をおいて、もう一度「照合する」を押してください。' }; renderAuto(); })
+        .verifyProof({ fileIds: a.proofs.map(x => x.id), buyDate: a.buyDate, serial: u.serial, product: u.product });
+    });
+  });
+  renderAll();
+}
+function resHtml(a) {
+  const r = a.res; if (!r) return '';
+  if (r.ok) return '<div class="res-ok">✓ 照合できました（ご購入日 ' + esc(String(r.date || '').replace(/-/g, '/')) + '）</div>';
+  if (r.status === 'nofile' || r.status === 'nodate' || r.status === 'busy') return '<div class="res-ng">' + esc(r.message) + '</div>';
+  return '<div class="res-ng">' + esc(r.message) +
+    (r.status === 'mismatch' ? 'ご購入日の入力に誤りがある場合は、直してもう一度「照合する」を押してください。' : '') +
+    '<br>申し訳ありませんが、着払いの照合ができなかったため、元払いにてご送付をお願いいたします。' +
+    '実際のご状況と異なる場合は、お問い合わせフォームでご確認のうえ、お申し込みください。<br>' +
+    '<a class="dlink" href="' + CONTACT + '" target="_blank" rel="noopener">お問い合わせフォームを開く（新しいページ）</a></div>';
+}
+function renderAll() {
+  const all = st.units.length && st.units.every(autoOk);
+  $('autoBox').className = all ? 'okbox' : 'danger';
+  $('autoAll').innerHTML = all ? '<div class="res-ok">着払いでのお受付が可能となりました。宅配便の備考欄に「着払い事前確認済」とご記入ください。</div>' : '';
+}
+function uploadFiles(a, input, list) {
+  const files = [...input.files].slice(0, Math.max(0, 3 - a.proofs.length));
+  input.value = '';
+  if (!files.length) { list.textContent = '添付は3点までです。'; return; }
+  a.vid = ''; a.res = null; renderAll();
+  let left = files.length; const errs = [];
+  list.textContent = '送っています…';
+  const fin = () => { if (--left === 0) { list.innerHTML = a.proofs.map(h => '✓ ' + esc(h.name)).join('<br>') + (errs.length ? '<br><span style="color:var(--warn)">' + esc(errs.join(' ')) + '</span>' : ''); } };
+  files.forEach(f => shrink(f).then(x => {
+    google.script.run.withSuccessHandler(r => {
+      if (r.ok) a.proofs.push({ id: r.id, name: r.name }); else errs.push(r.message);
+      fin();
+    }).withFailureHandler(() => { errs.push('添付できませんでした。時間をおいてお試しください。'); fin(); })
+      .uploadProof({ name: f.name, mime: x.mime, data: x.data, serial: '' });
+  }));
+}
+
+/** 下取りのとき（11/11）：
+ *  ・送料は元払いだけ（着払い2種類は出さない）
+ *  ・購入したい製品は、下取り品と同じ種類だけ：ストロボ（他社製も可）→ストロボ、当社のスタンドなど→スタンド・フリーチルター、当社のコマンダー→コマンダー
+ *  ・購入したい製品のマウントは、その製品にあるマウントだけ（「製品リスト」の「購入マウント」シート M.buyMounts） */
+function buyMounts(o) {
+  const rule = (M.buyMounts || []).find(r => o.indexOf(r.k) >= 0);
+  const all = M.mounts.filter(x => !/選択不要/.test(x));
+  if (!rule) return all;
+  const ms = all.filter(x => rule.m.indexOf(x) >= 0);
+  return ms.length ? ms : all;
+}
+function grpOf(s) {   // 下取りで購入できる組（製品の見分け表 S列。R135）
+  const n = String(s || '').normalize('NFKC').replace(/[\s　]/g, '').toUpperCase();
+  const r = (M.buyGroups || []).find(x => n.indexOf(x.k) >= 0);
+  return r ? r.g : '';
+}
+function buyListFor(prod) {   // 下取り品の種類に合う購入製品だけ（1台ごと。R128）。スタンド類は同じ組（製品の見分け表 S列。今はスタンド類すべてで1組）の製品だけ（R135）
+  const okStrobe = /【ストロボ】/.test(prod), okStand = /【カーボン製品】|【アクセサリー】/.test(prod), okCmd = /Air10s|AirR/.test(prod);
+  const g = okStand ? grpOf(prod) : '';
+  return M.buyProducts.filter(o => (/【ストロボ】/.test(o) ? okStrobe : /【コマンダー】|Air10s/.test(o) ? okCmd : okStand) && (!g || grpOf(o) === g));
+}
+function yen(n) { return Number(n).toLocaleString('ja-JP') + '円'; }
+function priceInfo(prod) {
+  const p = (M.buyPrices || {})[prod]; if (!p || p.c === null || p.c === undefined) return null;
+  const s = (p.s !== null && p.s !== undefined) ? p.s : Math.floor(p.c * 0.8);
+  return { c: p.c, s: s, off: Math.round((1 - s / p.c) * 100), tax: Math.floor(s * 10 / 110) };
+}
+function priceHtml(prod) {
+  if (!prod) return '';
+  const x = priceInfo(prod);
+  if (!x) return '<div class="hint">この製品の価格は、確認のうえ、メールでご案内します。</div>';
+  return '<div style="margin-top:8px;padding:10px 12px;border:1px solid #d8dde3;border-radius:8px;background:#f8fafc;font-size:14px;line-height:1.8"><div>カタログ価格（税込）：' + yen(x.c) + '</div><div>割引率：' + x.off + '%引き（カタログ価格の2割引）</div><div><b>ご購入金額（税込）：' + yen(x.s) + '</b>（うち消費税 ' + yen(x.tax) + '）</div><div style="margin-top:4px;color:#5b6470">送料は、購入金額の合計（税込）が6,500円以上で無料、6,500円未満は880円（税込）です（一部商品を除く）。</div></div>';
+}
+function syncBuyMount(box) {
+  const ps = box.querySelector('[data-b=product]'), mm = box.querySelector('[data-b=mount]');
+  const p = ps.value, ms = p ? buyMounts(p) : [];
+  const only = ms.length === 1 && ms[0] === NOMOUNT_VAL, cur = mm.value;
+  mm.innerHTML = optHtml(ms, ms.indexOf(cur) >= 0 ? cur : (only ? NOMOUNT_VAL : ''), p ? '選んでください' : '先に購入する製品を選んでください');
+  mm.hidden = only; box.querySelector('[data-bl=mount]').hidden = only;
+}
+function syncBuy() {
+  const trade = st.kind === 'trade';
+  $('autoBox').hidden = trade; $('manualBox').hidden = trade;
+  if (trade) { document.querySelectorAll('input[name=ship]').forEach(r => { if (r.value !== 'pre') r.checked = false; }); syncShip(); }
+  if (!trade) return;
+  const prev = {};   // 戻って台数を変えても、選んだものは残す
+  $('buyList').querySelectorAll('[data-buyfor]').forEach(b => { prev[b.dataset.buyfor] = { p: b.querySelector('[data-b=product]').value, m: b.querySelector('[data-b=mount]').value }; });
+  $('buyList').innerHTML = '';
+  st.units.forEach((id, i) => {   // 下取り1台につき、購入したい製品を1台（R128）
+    const u = readUnit(id), list = buyListFor(u.product), pv = prev[id] || {};
+    const box = document.createElement('div'); box.className = 'unit'; box.dataset.buyfor = id;
+    box.innerHTML = '<h3>' + (i + 1) + '台目の買い替え製品：' + esc(plainName(u.product)) + '</h3>' +
+      '<label class="f req">購入する製品</label><select data-b="product">' + optHtml(list, list.indexOf(pv.p) >= 0 ? pv.p : '') + '</select>' +
+      '<label class="f req" data-bl="mount">購入する製品のマウント</label><select data-b="mount">' + (pv.m ? '<option value="' + esc(pv.m) + '" selected>' + esc(pv.m) + '</option>' : '') + '</select><div data-bprice>' + priceHtml(pv.p) + '</div>';
+    $('buyList').appendChild(box);
+    box.querySelector('[data-b=product]').addEventListener('change', () => { syncBuyMount(box); box.querySelector('[data-bprice]').innerHTML = priceHtml(box.querySelector('[data-b=product]').value); });   // 購入したい製品にあるマウントだけを出す（11/11）
+    syncBuyMount(box);
+  });
+}
+function readBuys() {   // 1台ごとの購入したい製品（R128）
+  return st.units.map(id => { const b = $('buyList').querySelector('[data-buyfor="' + id + '"]'); return b ? { product: b.querySelector('[data-b=product]').value, mount: b.querySelector('[data-b=mount]').value } : { product: '', mount: '' }; });
+}
+/* ---- 4 ---- */
+$('go4').addEventListener('click', () => {
+  $('e4').textContent = '';
+  if (!document.querySelector('input[name=pay]:checked')) { $('e4').textContent = 'お支払い方法を選んでください。'; return; }
+  if (st.kind === 'trade') { const bi = readBuys().findIndex(b => !b.product || !b.mount); if (bi >= 0) { $('e4').textContent = (bi + 1) + '台目の購入する製品とマウントを選んでください。'; return; } }
+  const m = shipMode();
+  if (st.kind !== 'trade' && !m) { $('e4').textContent = '製品をお送りいただくときの送料を選んでください。'; return; }
+  if (m === 'auto' && !st.units.every(autoOk)) { $('e4').textContent = '着払い・自動照合は、全台の照合が済むと進めます。照合できない場合は、元払いをお選びください。'; return; }
+  buildSummary(); show(5);
+});
+
+function payload() {
+  const repeat = st.repeat;
+  const ch = { addr: repeat ? $('ch-addr').checked : true, tel: repeat ? $('ch-tel').checked : true, email: repeat ? $('ch-email').checked : true };
+  return {
+    kind: st.kind, token: st.token, change: ch,
+    contact: {
+      name: (repeat ? $('c-name-k') : $('c-name')).value.trim(), org: (repeat ? $('c-org-k') : $('c-org')).value.trim(),
+      zip: $('c-zip').value.trim(), addr: $('c-addr').value.trim(), tel: $('c-tel').value.trim(), tel2: $('c-tel2').value.trim(),
+      email: $('c-email').value.trim(), email2: $('c-email2').value.trim()
+    },
+    units: st.units.map((id, i) => { const u = readUnit(id); if (st.kind === 'trade') u.buy = readBuys()[i]; return u; }),   // 下取りは1台ごとに購入したい製品（R128）
+    delivery: { pay: (document.querySelector('input[name=pay]:checked') || {}).value || '', time: $('d-time').value, ship: st.kind === 'trade' ? 'none' : shipMode(), estimate: $('d-estimate').checked && st.kind === 'repair' },
+    buy: st.kind === 'trade' ? (readBuys()[0] || {}) : {},   // 古い形（1台目）も残す（R128）
+    agree: $('agree').checked,
+    agreeTrade: st.kind === 'trade' ? $('agreeTrade').checked : false
+  };
+}
+function plainName(s) { return String(s || '').split('※')[0].replace(/（下取り）/g, '').trim(); }
+function unitDl(p, u) {
+  if (p.kind !== 'trade') return '<dt>製品</dt><dd>' + esc(u.product) + '（' + esc(u.mount) + '）</dd>' + (u.serial ? '<dt>シリアル番号</dt><dd>' + esc(u.serial) + '</dd>' : '');
+  let r = '<dt>買い替え製品</dt><dd>' + esc(plainName(u.product)) + '</dd>';
+  if (u.serial) r += '<dt>買い替え製品のシリアル番号</dt><dd>' + esc(u.serial) + '</dd>';
+  r += '<dt>写真</dt><dd>' + (u.photos || []).filter(Boolean).length + '枚</dd>';
+  if (u.tproof) r += '<dt>購入証明書</dt><dd>' + (u.tproof.none ? 'なし（' + esc(u.tproof.when || '') + '・' + esc(u.tproof.where || '') + '・' + esc(u.tproof.cond || '') + '）' : (u.tproof.files || []).length + '点') + '</dd>';
+  if (u.buy) { r += '<dt>購入する製品</dt><dd>' + esc(plainName(u.buy.product)) + '（' + esc(u.buy.mount) + '）</dd>'; const x = priceInfo(u.buy.product); if (x) r += '<dt>カタログ価格（税込）</dt><dd>' + yen(x.c) + '</dd><dt>割引率</dt><dd>' + x.off + '%引き</dd><dt>ご購入金額（税込）</dt><dd>' + yen(x.s) + '（うち消費税 ' + yen(x.tax) + '）</dd>'; }
+  return r;
+}
+function buildSummaryTrade(p) {
+  const c = p.contact, S = (t) => '<h3 class="sumH">' + t + '</h3>';
+  const dl = (rows) => '<dl class="kv">' + rows.filter(Boolean).map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>';
+  const ps = p.units.map(u => u.buy ? priceInfo(u.buy.product) : null);
+  const ok = ps.length > 0 && ps.every(Boolean);
+  const t = ok ? ps.reduce((s, x) => s + x.s, 0) : 0, fee = ok ? (t >= 6500 ? 0 : 880) : 0;
+  $('sum').innerHTML = '';
+  const top =
+    S('① お申し込み内容') + dl([
+      ['お申し込みの種類', '買い替え（お持ちの製品を送らず、新しい製品を2割引でご購入）'],
+      ['台数', p.units.length + '台（買い替え ' + p.units.length + '台・ご購入 ' + p.units.length + '台）'],
+      ['お支払い方法', p.delivery.pay]
+    ]) +
+    S('② お客様の情報') + dl([
+      ['お名前', c.name + (c.org ? '（' + c.org + '）' : '')],
+      ['ご住所', p.change.addr ? '〒' + c.zip + ' ' + c.addr : $('k-addr').textContent + '（前回と同じ）'],
+      ['お電話番号', p.change.tel ? c.tel + (c.tel2 ? '／' + c.tel2 : '') : $('k-tel').textContent + '（前回と同じ）'],
+      ['メール', p.change.email ? c.email : $('k-email').textContent + '（前回と同じ）']
+    ]);
+  $('sumUnits').innerHTML = top + p.units.map((u, i) => {
+    const sp = tradeSpec(u.product), ph = (u.photos || []).filter(Boolean).length;
+    const tp = u.tproof ? (u.tproof.none ? 'なし（購入時期：' + (u.tproof.when || '') + '／購入場所：' + (u.tproof.where || '') + '／' + (u.tproof.cond || '') + '）' : (u.tproof.files || []).length + '点を添付') : '';
+    const x = u.buy ? priceInfo(u.buy.product) : null;
+    return '<div class="unit"><h3>' + (i + 1) + '台目</h3>' +
+      '<div class="subH">③ 買い替えの対象の製品（お持ちの製品。お送りいただく必要はありません）</div>' +
+      dl([['製品名', plainName(u.product)], u.serial ? ['シリアルナンバー', u.serial] : null,
+          ['写真', sp.photos.join('・') + '（' + ph + '枚）'], tp ? ['購入証明書', tp] : null,
+          originMsg(st.units[i]) ? ['ご注意', originMsg(st.units[i])] : null]) +
+      '<div class="subH">④ ご購入いただく製品</div>' +
+      (u.buy ? dl([['製品名', plainName(u.buy.product) + '（' + u.buy.mount + '）'],
+          x ? ['カタログ価格（税込）', yen(x.c)] : null,
+          x ? ['割引率', x.off + '%引き'] : null,
+          x ? ['ご購入金額（税込）', yen(x.s) + '（うち消費税 ' + yen(x.tax) + '）'] : null]) : '') +
+      '</div>';
+  }).join('') +
+    S('⑤ お支払い金額（税込）') + (ok
+      ? dl([['ご購入金額の合計', yen(t) + '（うち消費税 ' + yen(Math.floor(t * 10 / 110)) + '）'],
+            ['送料', fee ? yen(fee) + '（購入金額が6,500円未満のため）' : '無料（購入金額が6,500円以上）'],
+            ['お支払い金額の合計', yen(t + fee)]])
+      : dl([['送料', '購入金額の合計（税込）が6,500円以上で無料、6,500円未満は880円（税込）です（一部商品を除く）']]));
+}
+function buildSummary() {
+  const p = payload();
+  if (p.kind === 'trade') { buildSummaryTrade(p); return; }
+  const c = p.contact, rows = [];
+  rows.push(['種類', p.kind === 'trade' ? '買い替え' : '修理']);
+  rows.push(['お名前', c.name + (c.org ? '（' + c.org + '）' : '')]);
+  rows.push(['ご住所', p.change.addr ? '〒' + c.zip + ' ' + c.addr : $('k-addr').textContent + '（前回と同じ）']);
+  rows.push(['お電話番号', p.change.tel ? c.tel + (c.tel2 ? '／' + c.tel2 : '') : $('k-tel').textContent + '（前回と同じ）']);
+  rows.push(['メール', p.change.email ? c.email : $('k-email').textContent + '（前回と同じ）']);
+  rows.push(['お支払い方法', p.delivery.pay]);
+  rows.push(['配達時間帯', p.delivery.time || '指定なし']);
+  if (p.kind !== 'trade') rows.push(['送料', { pre: '元払い（了承済み）', auto: '着払い（自動照合済み）', manual: '着払い（事前照合・お問い合わせで確認済み）' }[p.delivery.ship] || '']);
+  else rows.push(['製品', 'お送りいただく必要はありません（写真とシリアルナンバーをご登録）']);
+  if (p.kind === 'repair') rows.push(['お見積書', p.delivery.estimate ? '申し込む（発行手数料 2,000円）' : '申し込まない']);
+  if (p.kind === 'trade') {
+    const ps = p.units.map(u => u.buy ? priceInfo(u.buy.product) : null);
+    if (ps.length && ps.every(Boolean)) {
+      const t = ps.reduce((s, x) => s + x.s, 0), fee = t >= 6500 ? 0 : 880;
+      rows.push(['購入金額の合計（税込）', yen(t) + '（うち消費税 ' + yen(Math.floor(t * 10 / 110)) + '）']);
+      rows.push(['送料（税込）', fee ? yen(fee) + '（購入金額が6,500円未満のため）' : '無料（購入金額が6,500円以上）']);
+      rows.push(['お支払い金額の合計（税込）', yen(t + fee)]);
+    } else rows.push(['送料', '購入金額の合計（税込）が6,500円以上で無料、6,500円未満は880円（税込）です（一部商品を除く）']);
+  }
+  // 下取りの購入したい製品は、1台ごとに下の欄に出す（R128）
+  $('sum').innerHTML = rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('');
+  const H = { first: 'はじめての修理', old: '前回から6か月以上', diff: '6か月以内・別の箇所', same: '再修理（同じ箇所）' };
+  $('sumUnits').innerHTML = p.units.map((u, i) => '<div class="unit"><h3>' + (i + 1) + '台目</h3><dl class="kv">' +
+    unitDl(p, u) + (u.camera ? '<dt>カメラ</dt><dd>' + esc(u.camera) + '</dd>' : '') +
+    (p.kind === 'repair' ? '<dt>不具合</dt><dd>' + esc(u.symptoms.concat(u.symptomOther ? ['その他：' + u.symptomOther] : []).join('、')) + '</dd>' : '') +
+    (p.kind === 'repair' ? '<dt>修理歴</dt><dd>' + esc(H[u.history] || '') + (u.prevNo ? '（前回 ' + esc(u.prevNo) + '）' : '') + '</dd>' : '') +
+    (u.loan ? '<dt>代替機</dt><dd>貸出を希望</dd>' : '') +
+    (originMsg(st.units[i]) ? '<dt>ご注意</dt><dd>' + esc(originMsg(st.units[i])) + '</dd>' : '') + '</dl></div>').join('');
+}
+
+/* ---- 5 送信 ---- */
+function applyS5() {
+  const t = st.kind === 'trade';
+  if (!window.__s5o) window.__s5o = { h: $('lawH').textContent, n: $('noticeText').textContent, l: $('lawHint').innerHTML, a: $('agreeTxt').textContent };
+  const o = window.__s5o;
+  $('lawH').textContent = t ? '販売条件（特定商取引法に基づく表示）' : o.h;
+  $('noticeText').style.whiteSpace = t ? 'pre-wrap' : '';
+  $('noticeText').textContent = t ? '・販売価格：各製品のカタログ価格の2割引（税込）\n・送料：購入金額の合計（税込）が6,500円以上で無料、6,500円未満は880円（税込）（一部商品を除く）\n・お支払い方法：クレジットカード（メールによるリンク決済）、代金引換（手数料は当社負担）\n・お支払い時期：リンク決済は、受付のご連絡から1週間以内。代金引換は、お受け取りの際\n・発送時期：リンク決済はお支払いの確認後、代金引換は受付後、いずれも通常は翌営業日か翌々営業日（休業日は発送しません）\n・お申し込みの取消：商品の発送前は、費用なしで取り消せます。発送後の返品は、特定商取引法に基づく表示に従います\n・お申し込みの条件：同じ機種は、お一人につき1年に2台までです' : o.n;
+  $('lawHint').innerHTML = t ? '<a href="https://www.nissin-japan.com/pages/sctl" target="_blank" rel="noopener">特定商取引法に基づく表示</a>をお読みください。' : o.l;
+  $('agreeTxt').textContent = t ? '特定商取引法に基づく表示の内容を確認し、同意します' : o.a;
+}
+const __show0 = show;
+show = function (n) { __show0(n); if (n === 5) applyS5(); };
+
+$('send').addEventListener('click', () => {
+  $('e5').textContent = '';
+  const p = payload();
+  if (!p.agree) { $('e5').textContent = (p.kind === 'trade' ? '特定商取引法に基づく表示への同意にチェックしてください。' : '修理規約と重要事項への同意にチェックしてください。'); return; }
+  if (p.kind === 'trade' && !p.agreeTrade) { $('e5').textContent = '買い替えの対象とした製品は今後修理をお受けできなくなることを、ご了承のうえ、チェックしてください。'; return; }
+  const b = $('send'); b.disabled = true; b.textContent = '送信しています…';
+  google.script.run.withSuccessHandler(r => {
+    b.disabled = false; b.textContent = 'この内容で申し込む';
+    if (!r.ok) {
+      const bad = (r.results || []).filter(x => !x.ok).map(x => (x.idx + 1) + '台目（' + x.serial + '）');
+      $('e5').textContent = r.message + (bad.length ? '\n送信できなかった製品：' + bad.join('、') : '');
+      return;
+    }
+    const doneTrade = st.kind === 'trade';   // 下取りは完了画面も下取りの文面（11/13 國頭さん）
+  $('doneBig').textContent = doneTrade ? '買い替えのお申し込みを受け付けました' : 'お申し込みを受け付けました';
+  $('doneHint').hidden = doneTrade;
+  $('doneHintTrade').hidden = !doneTrade;
+  $('doneText').textContent = r.results.length + (doneTrade ? '台の買い替えのお申し込みを受け付けました。製品をお送りいただく必要はありません。' : '台のお申し込みを受け付けました。') + (!doneTrade && r.results.length > 1 ? 'まとめて1つの箱でお送りいただいてかまいません。' : '') + (r.mailed ? (doneTrade ? '受付の確認メールをお送りしました。' : '受付の確認メール（製品のお送り先を記載）をお送りしました。') : '');
+    show(6);
+  }).withFailureHandler(() => { b.disabled = false; b.textContent = 'この内容で申し込む'; $('e5').textContent = 'ただいま送信できません。時間をおいてお試しください。'; })
+    .submit(p);
+});
+</script>
+<script>
+/* Apps Script の doGet が画面に足していた処理（R258）：テスト版の表示・下取りを最初から選ぶ・スマホ撮影画面 */
+(function () {
+  var Q = new URLSearchParams(location.search);
+  if (window.G6_TEST) {
+    var h = document.querySelector('h1'); if (h) h.textContent = '【テスト版】修理のお申し込み';
+    document.title = '【テスト版】修理のお申し込み｜ニッシンジャパン';
+    document.body.style.paddingTop = '30px';
+    var b = document.createElement('div');
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#c62828;color:#fff;text-align:center;font-weight:bold;padding:5px';
+    b.textContent = '【テスト版】修理のお申し込み'; document.body.appendChild(b);
+  }
+  if (Q.get('kind') === 'trade') { var r = document.getElementById('k-trade'); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }
+  var up = String(Q.get('up') || ''); if (/^[0-9a-f-]{36}$/.test(up) && typeof startPhone === 'function') startPhone(up);
+})();
+</script></body>
+</html>
