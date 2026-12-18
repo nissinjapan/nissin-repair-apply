@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<script>
+/* 外の申込ページ（GitHub Pages）用：google.script.run の代わり（R406。R258 の index.html と同じ作り）。
+   画面のコードは Apps Script の Index.html と同じ。サーバーの関数は、Apps Script の doPost（{a:'omk', f:関数名, p:[引数]}）を fetch で呼ぶ。
+   ログイン情報は付けない（credentials なし）ので、ブラウザがどの Google アカウントでログインしていても関係ない。 */
+window.OMK_API = 'https://script.google.com/macros/s/AKfycbwQzB2t1CVnQunVHsB-u_nAkQWZP7lqfis5IUhS3m2tNrnAQzea0BgJyvF5SmeipNF-/exec';
+window.OMK_TEST = true;
+(function () {
+  function call(fn, args) {
+    var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 120000);
+    return fetch(window.OMK_API, { method: 'POST', body: JSON.stringify({ a: 'omk', f: fn, p: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow', signal: ctl.signal })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(tm); if (!j || !j.omkok) throw new Error((j && j.error) || 'error'); return j.r; }, function (e) { clearTimeout(tm); throw e; });
+  }
+  function mk(ok, ng) {
+    var base = { withSuccessHandler: function (f) { return mk(f, ng); }, withFailureHandler: function (f) { return mk(ok, f); } };
+    return new Proxy(base, { get: function (t, k) {
+      if (k in t) return t[k];
+      return function () {
+        var a = Array.prototype.slice.call(arguments);
+        call(String(k), a).then(function (r) { if (ok) ok(r); }, function (e) { if (ng) ng(e); else console.error(e); });
+      };
+    } });
+  }
+  window.google = { script: { run: mk(null, null) } };
+})();
+</script>
+<style>
+  :root { --ink:#1f2328; --sub:#5b6470; --line:#d8dde3; --accent:#0b5cad; --bg:#f6f7f9; --ok:#1a7f4b; --warn:#9a3412; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif; line-height:1.7; }
+  .wrap { max-width:600px; margin:0 auto; padding:24px 16px 48px; }
+  .brand { font-size:13px; color:var(--sub); letter-spacing:.08em; }
+  h1 { font-size:22px; margin:4px 0 4px; }
+  .lead { font-size:14px; color:var(--sub); margin:0 0 18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .ttl { font-size:16px; font-weight:700; margin-bottom:4px; }
+  label.t { display:block; font-size:14px; font-weight:600; margin:0 0 6px; }
+  .req { color:#d93025; font-size:12px; margin-left:4px; }
+  .opt { color:var(--sub); font-size:12px; font-weight:400; margin-left:4px; }
+  .hint { font-size:12px; color:var(--sub); margin:-2px 0 6px; white-space:pre-wrap; }
+  .q { margin-bottom:20px; }
+  input[type=text], input[type=email], input[type=tel], input[type=date], textarea { width:100%; font-size:17px; padding:11px; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
+  textarea { font-size:16px; min-height:80px; }
+  input:focus, textarea:focus { outline:2px solid var(--accent); border-color:transparent; }
+  .choice { display:flex; gap:10px; align-items:flex-start; font-size:15px; padding:6px 0; cursor:pointer; }
+  .choice input { width:20px; height:20px; margin:2px 0 0; flex:none; }
+  .sub { margin:8px 0 0 30px; }
+  .sub input { margin-bottom:8px; }
+  button { width:100%; font-size:16px; font-weight:600; padding:14px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.alt { background:#fff; color:var(--accent); border:1px solid var(--accent); margin-top:10px; }
+  button:disabled { opacity:.6; cursor:default; }
+  .err { color:var(--warn); font-size:14px; margin-top:12px; white-space:pre-wrap; }
+  .done { font-size:18px; font-weight:700; color:var(--ok); }
+  .note { background:#fff8e6; border:1px solid #f0d98c; border-radius:8px; padding:12px 14px; font-size:14px; margin:12px 0; }
+  .flow { background:var(--bg); border-radius:8px; padding:12px 14px; font-size:13px; margin-bottom:16px; white-space:pre-wrap; }
+  .sum { border-top:1px solid var(--line); padding:10px 0; font-size:15px; word-break:break-all; }
+  .sum b { display:block; font-size:12px; color:var(--sub); font-weight:600; }
+  .meta { font-size:13px; color:var(--sub); }
+  .foot { font-size:12px; color:var(--sub); margin-top:20px; }
+  .hp { position:absolute; left:-9999px; height:0; overflow:hidden; }
+  .fixrow { border-top:1px solid var(--line); padding:14px 0; }
+  .fixrow:first-child { border-top:0; }
+  .cur { font-size:15px; margin:2px 0 8px; }
+  .cur b { color:var(--sub); font-weight:600; font-size:12px; margin-right:6px; }
+  .chk { display:flex; gap:8px; align-items:center; font-size:15px; font-weight:600; cursor:pointer; margin:0; }
+  .chk input { width:20px; height:20px; margin:0; }
+  .fixnew { margin-top:10px; }
+  .fixnew input, .fixnew textarea { margin-bottom:8px; }
+  .diff { background:var(--bg); border-radius:8px; padding:10px 14px; margin:10px 0; font-size:15px; word-break:break-all; }
+  .diff .from { color:var(--sub); } .diff .to { font-weight:700; color:#d93025; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">NISSIN JAPAN</div>
+  <h1>おまかせメンテ お申し込み</h1>
+  <p class="lead">口腔内写真撮影キット／リングフラッシュMF18 のサブスクリプション「おまかせメンテ」の、新規お申し込み・機材の交換・登録内容の修正・解約を受け付けます。</p>
+
+  <!-- 入力 -->
+  <div id="s1">
+    <div class="card">
+      <div class="q" style="margin-bottom:0">
+        <label class="t">お手続きの種類<span class="req">必須</span></label>
+        <div id="typeBox">
+          <label class="choice"><input type="radio" name="type" value="new"> 新規お申し込み</label>
+          <label class="choice"><input type="radio" name="type" value="swap"> 機材の交換（故障時）</label>
+          <label class="choice"><input type="radio" name="type" value="fix"> 登録内容の修正（住所・メールなど）</label>
+          <label class="choice"><input type="radio" name="type" value="end"> 解約</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ご契約中の方：登録内容の確認（交換・修正・解約） -->
+    <div class="card" id="regCard" hidden>
+      <div class="ttl">まず、ご登録内容の確認</div>
+      <div class="hint" style="margin-bottom:14px">ご登録のメールアドレスを入力し、下のボタンを押してください。現在のご登録内容（お申し込み番号を含む）がメールで届きます（ご登録のメールアドレスと一致した場合のみ）。内容をご確認のうえ、下の項目にお進みください。</div>
+      <div class="q">
+        <label class="t" for="email">メールアドレス<span class="req">必須</span></label>
+        <div class="hint">ご登録のメールアドレスを入力してください。</div>
+        <input type="email" id="email" autocomplete="off" placeholder="name@example.com">
+      </div>
+      <button type="button" class="alt" id="mailMe" style="margin-top:0">ご登録内容をメールで受け取る</button>
+      <div class="note" id="mailOk" hidden>ご登録のメールアドレスに、ご登録内容をお送りしました。</div>
+      <div class="note" id="mailNg" hidden>照合が一致しないためメールが送信できませんでした。お問い合わせフォームでお問い合わせください。<br><a href="https://www.nissin-japan.com/pages/contact" target="_top">https://www.nissin-japan.com/pages/contact</a></div>
+      <div class="err" id="mailErr"></div>
+    </div>
+
+    <!-- 新規 -->
+    <div id="secNew" hidden>
+      <div class="card">
+        <div class="ttl">新規お申し込み</div>
+        <div class="flow">＜お申し込みできる方＞病院・診療所（審査があります）。お申し込みと同時にユーザー登録されます。
+
+＜お申し込みから製品到着までの流れ＞
+① このページから送信
+② 審査通過後、invoicing@messaging.squareup.com から請求書のメールが届きます
+③ メール内のリンクからクレジットカードを登録し、初回利用料をお支払い
+　 ※クレジットカードでのお支払いが難しい場合はご相談ください。
+④ お支払いを確認後、機材を発送します（初回利用料のお支払日が契約日です）
+
+※最低利用期間は2か月です。</div>
+        <div class="q">
+          <label class="t" for="start">ご利用開始希望日<span class="req">必須</span></label>
+          <div class="hint">お申し込み日から3営業日以降の日付をお選びください。</div>
+          <input type="date" id="start">
+        </div>
+        <div class="q">
+          <label class="t">プラン<span class="req">必須</span></label>
+          <div class="hint">どちらのプランも口腔内写真撮影キット一式です。違いは、落下・水没などお客様による破損時の交換費用だけです。
+・自然故障の交換：どちらも無料
+・お客様破損時の交換：スタンダードは無料、ベーシックは交換手数料（ストロボ9,800円、カメラ20,000円、レンズ20,000円）
+・お客様破損時の交換は、どちらも年2回までです。ストロボ・カメラ・レンズが同時に破損した場合も1回と数えます。別途修理代はかかりません。年3回目以降は実費（有償交換）となります。</div>
+          <div id="planNew"></div>
+        </div>
+        <div class="q">
+          <label class="t">お申込者様の属性<span class="req">必須</span></label>
+          <div id="attr"></div>
+        </div>
+        <div class="q">
+          <label class="t">事業形態<span class="req">必須</span></label>
+          <div id="biz"></div>
+          <div class="sub" id="bizOtherBox" hidden><input type="text" id="bizOther" placeholder="事業形態をご記入ください" autocomplete="off"></div>
+        </div>
+        <div class="q">
+          <label class="t" for="rep">代表者氏名<span class="req">必須</span></label>
+          <input type="text" id="rep" autocomplete="off">
+        </div>
+        <div class="q">
+          <label class="t" for="corp">法人番号（13桁）<span class="opt">任意</span></label>
+          <div class="hint">国税庁に法人番号が登録されている場合はご記入ください。</div>
+          <input type="text" id="corp" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="q">
+          <label class="t" for="url">医院のホームページURL<span class="req">必須</span></label>
+          <div class="hint">ホームページがない場合は「なし」とご記入ください。</div>
+          <input type="text" id="url" autocomplete="off">
+        </div>
+        <div class="q">
+          <label class="t">重要事項の確認<span class="req">必須</span></label>
+          <div class="hint">◆交換品は、新品または再整備品です。
+◆放電管の消耗・自然故障の場合は、交換無料・ご返却時の送料は着払い（弊社負担）です。
+◆落下・衝撃・電池液漏れ・水没など、使い方に起因する破損の場合は、ご返却時の送料は元払い（お客様負担）です。交換費用はプランによって異なります（スタンダード：無料／ベーシック：交換手数料）。いずれも年2回までで、年3回目以降は実費（有償交換）となります。
+◆紛失・盗難などの場合は、製品代金をご登録のクレジットカードでご精算いただきます。
+◆最低利用期間は2か月です。</div>
+          <label class="choice"><input type="checkbox" id="important"> 重要事項を了解しました</label>
+        </div>
+        <div class="q" style="margin-bottom:0">
+          <label class="t">利用規約への同意<span class="req">必須</span></label>
+          <div class="hint">利用規約：<a id="termsLink" href="#" target="_blank" rel="noopener"></a></div>
+          <label class="choice"><input type="checkbox" id="terms"> 利用規約を承諾し申し込みます</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 交換 -->
+    <div id="secSwap" hidden>
+      <div class="card">
+        <div class="ttl">機材の交換（故障時）</div>
+        <div class="q">
+          <label class="t">故障の確認<span class="req">必須</span></label>
+          <div class="hint">まず、故障かどうかの確認をお願いします。確認方法：<a href="https://www.nissin-japan.com/pages/faq-mf18#mf18-trouble-shooting" target="_blank" rel="noopener">https://www.nissin-japan.com/pages/faq-mf18#mf18-trouble-shooting</a></div>
+          <label class="choice"><input type="checkbox" id="checked"> はい。確認方法を試しましたが改善しませんでした。</label>
+        </div>
+        <div class="slot" id="slotSwapNo"></div>
+        <div class="q">
+          <label class="t">ご利用中のプラン<span class="req">必須</span></label>
+          <div id="plan"></div>
+        </div>
+        <div class="q">
+          <label class="t">故障した機器<span class="req">必須</span></label>
+          <div class="hint">複数ある場合はすべて選んでください。</div>
+          <div id="device"></div>
+        </div>
+        <div class="q">
+          <label class="t">故障の原因<span class="req">必須</span></label>
+          <div class="hint">落下・衝撃・電池液漏れ・水没などの場合は「お客様による破損」をお選びください。ベーシック・プランでは交換手数料がかかります。</div>
+          <div id="cause"></div>
+        </div>
+        <div class="q">
+          <label class="t">症状<span class="req">必須</span></label>
+          <div class="hint">当てはまるものをすべてお選びください。「その他」の場合は、いつ・どの操作で・どうなるかをご記入いただくと、早く対応できます。</div>
+          <div id="symptom"></div>
+          <div class="sub" id="symOtherBox" hidden><textarea id="symOther" placeholder="いつ・どの操作で・どうなるか"></textarea></div>
+        </div>
+        <div class="q" style="margin-bottom:0">
+          <label class="t">交換品の送付先<span class="req">必須</span></label>
+          <label class="choice"><input type="radio" name="ship" value="same"> ご登録の住所のまま（変更なし）</label>
+          <label class="choice"><input type="radio" name="ship" value="new"> 送付先が変わる（次の欄に新しい送付先を記入）</label>
+          <div class="sub" id="shipBox" hidden>
+            <div class="hint">新しい送付先</div>
+            <input type="text" id="shipZip" placeholder="郵便番号（例：162-0041）" autocomplete="off">
+            <input type="text" id="shipAddr" placeholder="ご住所（建物名・部屋番号まで）" autocomplete="off">
+            <input type="text" id="shipName" placeholder="宛名" autocomplete="off">
+            <input type="tel" id="shipTel" placeholder="お電話番号" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 解約 -->
+    <div id="secEnd" hidden>
+      <div class="card">
+        <div class="ttl">解約のお申し込み</div>
+        <div class="flow">解約をご希望の日の1か月前までにお申し込みください。
+お申し込みから1週間以内に、機材一式（充電器・電池などの備品も含みます）を下記へご返送ください。
+機材の受領・検品が完了した時点でご契約解除となります。
+
+返送先：<span id="retAddr"></span></div>
+        <div class="q">
+          <label class="t" for="endDate">解約希望日<span class="req">必須</span></label>
+          <input type="date" id="endDate">
+        </div>
+        <div class="slot" id="slotEndNo"></div>
+        <div class="q">
+          <label class="t">ご契約中のプラン<span class="req">必須</span></label>
+          <div id="planEnd"></div>
+        </div>
+        <div class="q">
+          <label class="t" for="reason">解約の理由<span class="req">必須</span></label>
+          <div class="hint">今後のサービス改善のため、差し支えない範囲でお聞かせください。</div>
+          <textarea id="reason"></textarea>
+        </div>
+        <div class="q" style="margin-bottom:0">
+          <label class="t">返却についての確認<span class="req">必須</span></label>
+          <label class="choice"><input type="checkbox" id="returnOk"> お申し込みから1週間以内に機材一式を返送します</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 登録内容の修正 -->
+    <div id="secFix" hidden>
+      <div class="card">
+        <div class="ttl">登録内容の修正</div>
+        <div class="hint" style="margin-bottom:14px">お申し込み番号とご登録のメールアドレスで本人確認をしたあと、直したい項目だけ新しい内容を入力します。</div>
+        <div class="slot" id="slotFixNo"></div>
+        <button type="button" class="alt" id="fixGo" style="margin-top:0">ご登録内容を確認する</button>
+        <div class="err" id="fixErr"></div>
+        <div id="fixArea" hidden>
+          <div class="meta" id="fixCompany" style="margin-top:14px"></div>
+          <div style="font-size:15px;margin:4px 0 8px">現在のご登録内容です。直したい項目にチェックを入れ、新しい内容を入力してください。</div>
+          <div id="fixRows"></div>
+          <label class="t" for="fixNote" style="margin-top:8px">補足（あれば）</label>
+          <textarea id="fixNote" placeholder="例：移転のため、○月○日からの送付先です"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- お申し込み番号（交換・解約・修正で共通。種類ごとの場所に移して使う） -->
+    <div class="q" id="noBox" hidden>
+      <label class="t" for="no">お申し込み番号<span class="req">必須</span></label>
+      <div class="hint">「おまかせメンテご登録内容」に記載の、62から始まる7桁の番号です。分からない場合は、上の［ご登録内容をメールで受け取る］で確認できます（それでも分からない場合は info@nissinjapan.com へご連絡ください）。</div>
+      <input type="text" id="no" inputmode="numeric" autocomplete="off" placeholder="6200000">
+    </div>
+
+    <!-- 連絡先（新規・交換・解約） -->
+    <div class="card" id="secContact" hidden>
+      <div class="ttl" id="contactTtl">ご連絡先</div>
+      <div class="hint" style="margin-bottom:14px" id="contactHint"></div>
+      <div class="q">
+        <label class="t" for="clinic">医院名・診療所名<span class="req">必須</span></label>
+        <div class="hint" id="clinicHint"></div>
+        <input type="text" id="clinic" autocomplete="off">
+      </div>
+      <div class="q">
+        <label class="t" for="staff">ご担当者名（漢字フルネーム）<span class="opt" id="staffTag">任意</span></label>
+        <input type="text" id="staff" autocomplete="off">
+      </div>
+      <div class="q" id="emailNewBox" hidden>
+        <label class="t" for="emailNew">メールアドレス<span class="req">必須</span></label>
+        <div class="hint">ご登録のメールアドレスが会員IDになります。携帯電話会社のメールの場合は nissinjapan.com からのメールを受信できるよう設定してください。</div>
+        <input type="email" id="emailNew" autocomplete="off" placeholder="name@example.com">
+      </div>
+      <div class="q">
+        <label class="t" for="tel">電話番号<span class="req">必須</span></label>
+        <div class="hint">日中にご連絡のとれる番号をご記入ください。</div>
+        <input type="tel" id="tel" autocomplete="off">
+      </div>
+      <div id="addrBox" hidden>
+        <div class="q">
+          <label class="t" for="zip">郵便番号<span class="req">必須</span></label>
+          <input type="text" id="zip" autocomplete="off" placeholder="162-0041">
+        </div>
+        <div class="q">
+          <label class="t" for="addr">ご住所（機材の送付先）<span class="req">必須</span></label>
+          <input type="text" id="addr" autocomplete="off">
+        </div>
+      </div>
+      <div class="q" style="margin-bottom:0">
+        <label class="t" for="note">ご連絡事項<span class="opt">任意</span></label>
+        <textarea id="note"></textarea>
+      </div>
+    </div>
+
+    <div class="card" id="secSend" hidden>
+      <div class="hp"><label>この欄は空のままにしてください<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
+      <button id="toConfirm">入力内容を確認する</button>
+      <div class="err" id="e1"></div>
+    </div>
+  </div>
+
+  <!-- 確認 -->
+  <div class="card" id="s2" hidden>
+    <div style="font-size:16px;font-weight:700;margin-bottom:6px">次の内容で送信します。よろしいですか？</div>
+    <div id="sum"></div>
+    <button id="send" style="margin-top:14px">この内容で送信する</button>
+    <button class="alt" id="back">入力にもどる</button>
+    <div class="err" id="e2"></div>
+  </div>
+
+  <!-- 完了 -->
+  <div class="card" id="s3" hidden>
+    <div class="done">受け付けました</div>
+    <p id="doneMsg"></p>
+    <div class="note" id="doneNo" hidden></div>
+    <div class="meta" id="rid"></div>
+  </div>
+
+  <div class="foot">ご不明な点は、お電話（03-4455-3057／平日 10:15〜12:00、13:00〜16:45）または<a href="https://www.nissin-japan.com/pages/contact" target="_top">お問い合わせフォーム</a>からご連絡ください。</div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TYPES = { new: '新規お申し込み', swap: '機材の交換（故障時）', fix: '登録内容の修正（住所・メールなど）', end: '解約' };
+  const SHIP_SAME = 'ご登録の住所のまま（変更なし）';
+  const SHIP_NEW = '送付先が変わる（次の欄に新しい送付先を記入）';
+  const t0 = Date.now();
+  const tok = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+  let payload = null, type = '', fix = { fields: [], current: {}, ok: false }, opt = {};
+
+  function box(id, name, kind, list) {
+    $(id).innerHTML = list.map(x =>
+      '<label class="choice"><input type="' + kind + '" name="' + name + '" value="' + esc(x) + '"> ' + esc(x) + '</label>').join('');
+  }
+  function vals(name) { return Array.from(document.querySelectorAll('input[name="' + name + '"]:checked')).map(e => e.value); }
+  function dt(s) { const p = String(s).split('-'); return p.length === 3 ? p[0] + '年' + p[1] + '月' + p[2] + '日' : s; }
+
+  google.script.run.withSuccessHandler(o => {
+    opt = o;
+    box('plan', 'plan', 'radio', o.plan);
+    box('planEnd', 'planEnd', 'radio', o.planEnd);
+    box('planNew', 'planNew', 'radio', o.planNew);
+    box('attr', 'attr', 'radio', o.attr);
+    box('biz', 'biz', 'radio', o.biz.concat(['その他']));
+    box('device', 'device', 'checkbox', o.device);
+    box('cause', 'cause', 'radio', o.cause);
+    box('symptom', 'symptom', 'checkbox', o.symptom);
+    $('symptom').addEventListener('change', () => { $('symOtherBox').hidden = vals('symptom').indexOf('その他') < 0; });
+    $('biz').addEventListener('change', () => { $('bizOtherBox').hidden = vals('biz')[0] !== 'その他'; });
+    $('start').min = o.minStart; $('endDate').min = o.today; $('start').max = $('endDate').max = '2099-12-31';
+    $('termsLink').href = o.termsUrl; $('termsLink').textContent = o.termsUrl;
+    $('retAddr').textContent = o.returnAddr;
+  }).options();
+
+  document.querySelectorAll('input[name="ship"]').forEach(r =>
+    r.addEventListener('change', () => { $('shipBox').hidden = vals('ship')[0] !== 'new'; }));
+
+  // ---- 種類の選択 ----
+  function showType() {
+    type = vals('type')[0] || '';
+    $('secNew').hidden = type !== 'new';
+    $('secSwap').hidden = type !== 'swap';
+    $('secEnd').hidden = type !== 'end';
+    $('secFix').hidden = type !== 'fix';
+    $('regCard').hidden = !(type === 'swap' || type === 'end' || type === 'fix');
+    $('secContact').hidden = !(type === 'new' || type === 'swap' || type === 'end');
+    $('secSend').hidden = !type;
+    $('emailNewBox').hidden = type !== 'new';
+    $('addrBox').hidden = type !== 'new';
+    $('staffTag').className = type === 'new' ? 'req' : 'opt';
+    $('staffTag').textContent = type === 'new' ? '必須' : '任意';
+    $('clinicHint').textContent = type === 'new' ? '個人の場合は「個人」とご記入ください。' : '';
+    $('contactTtl').textContent = type === 'new' ? 'ご連絡先' : 'ご連絡先（お問い合わせ用）';
+    $('contactHint').textContent = type === 'new' ? '機材の送付先・ご連絡先をご記入ください。' : '登録済みの住所などは、ご登録のとおりです。このお申し込みについてご連絡する先をご記入ください。';
+    const slot = { swap: 'slotSwapNo', end: 'slotEndNo', fix: 'slotFixNo' }[type];
+    if (slot) { $(slot).appendChild($('noBox')); $('noBox').hidden = false; } else { $('noBox').hidden = true; }
+    $('toConfirm').textContent = '入力内容を確認する';
+    $('e1').textContent = '';
+    if (type) window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('input[name="type"]').forEach(r => r.addEventListener('change', showType));
+
+  // ---- 登録内容の修正：本人確認と現在の内容 ----
+  function resetFix() { fix = { fields: [], current: {}, ok: false }; $('fixArea').hidden = true; $('fixRows').innerHTML = ''; }
+  $('fixGo').addEventListener('click', () => {
+    $('fixErr').textContent = '';
+    const b = $('fixGo'); b.disabled = true; b.textContent = '確認しています…';
+    google.script.run
+      .withSuccessHandler(res => {
+        b.disabled = false; b.textContent = 'ご登録内容を確認する';
+        if (!res.ok) { $('fixErr').textContent = res.message; return; }
+        fix = { fields: res.fields, current: res.current, ok: true, no: $('no').value, mail: $('email').value };
+        $('fixCompany').textContent = res.company;
+        $('fixRows').innerHTML = res.fields.map(f =>
+          '<div class="fixrow"><label class="chk"><input type="checkbox" data-k="' + f.key + '"> ' + esc(f.label) + '</label>' +
+          '<div class="cur"><b>現在</b>' + esc(res.current[f.key] || '（未登録）') + '</div>' +
+          '<div class="fixnew" id="fn-' + f.key + '" hidden>' +
+          (f.key === 'addr' ? '<div class="hint">郵便番号から、建物名・部屋番号まで入力してください</div><textarea id="fv-addr" placeholder="〒000-0000 東京都…"></textarea>' :
+           f.key === 'email' ? '<div class="hint">新しいメールアドレス</div><input type="email" id="fv-email" autocomplete="off"><div class="hint">確認のため、もう一度入力してください</div><input type="email" id="fv-email2" autocomplete="off">' :
+           '<div class="hint">新しい内容</div><input type="text" id="fv-' + f.key + '" autocomplete="off">') +
+          '</div></div>').join('');
+        document.querySelectorAll('#fixRows input[type=checkbox]').forEach(cb =>
+          cb.addEventListener('change', () => { $('fn-' + cb.dataset.k).hidden = !cb.checked; }));
+        $('fixArea').hidden = false;
+      })
+      .withFailureHandler(() => { b.disabled = false; b.textContent = 'ご登録内容を確認する'; $('fixErr').textContent = 'ただいま確認できません。時間をおいてお試しください。'; })
+      .lookup($('no').value, $('email').value);
+  });
+  // 番号・メールを変えたら、確認し直してもらう
+  ['no', 'email'].forEach(id => $(id).addEventListener('input', () => { if (fix.ok) resetFix(); }));
+
+  // ---- 入力の集め方と検査 ----
+  function collect() {
+    const sv = vals('ship')[0];
+    const f = {
+      type: TYPES[type], tok: tok, hp: $('hp').value, elapsed: Math.floor((Date.now() - t0) / 1000),
+      no: $('no').value, email: $('email').value,
+      clinic: $('clinic').value, staff: $('staff').value, tel: $('tel').value, note: $('note').value
+    };
+    if (type === 'new') {
+      Object.assign(f, {
+        start: $('start').value, plan: vals('planNew')[0] || '', attr: vals('attr')[0] || '',
+        biz: vals('biz')[0] || '', bizOther: $('bizOther').value, rep: $('rep').value, corp: $('corp').value, url: $('url').value,
+        important: $('important').checked, terms: $('terms').checked,
+        emailNew: $('emailNew').value, zip: $('zip').value, addr: $('addr').value
+      });
+    } else if (type === 'swap') {
+      Object.assign(f, {
+        checked: $('checked').checked, plan: vals('plan')[0] || '', device: vals('device'),
+        cause: vals('cause')[0] || '', symptom: vals('symptom'), symptomOther: $('symOther').value,
+        ship: sv === 'new' ? SHIP_NEW : (sv === 'same' ? SHIP_SAME : ''),
+        shipZip: $('shipZip').value, shipAddr: $('shipAddr').value, shipName: $('shipName').value, shipTel: $('shipTel').value
+      });
+    } else if (type === 'end') {
+      Object.assign(f, {
+        endDate: $('endDate').value, plan: vals('planEnd')[0] || '', reason: $('reason').value, returnOk: $('returnOk').checked
+      });
+    } else if (type === 'fix') {
+      const ch = {};
+      fix.fields.forEach(fd => {
+        const cb = document.querySelector('#fixRows input[data-k="' + fd.key + '"]');
+        if (cb && cb.checked) ch[fd.key] = ($('fv-' + fd.key).value || '').trim();
+      });
+      f.changes = ch; f.fixNote = $('fixNote').value.trim();
+    }
+    return f;
+  }
+  const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function check(f) {
+    if (!type) return 'お手続きの種類を選んでください。';
+    const needNo = type !== 'new';
+    if (needNo) {
+      if (!MAIL.test(f.email.trim())) return 'ご登録のメールアドレスを入力してください（ページ上部の「まず、ご登録内容の確認」の欄です）。';
+      if (!/^62[0-9]{5}$/.test(f.no.normalize('NFKC').replace(/[^0-9]/g, ''))) return 'お申し込み番号は、62から始まる7桁の半角数字で入力してください。';
+    }
+    if (type === 'new') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f.start)) return 'ご利用開始希望日を、正しい日付で選んでください。';
+      if (opt.minStart && f.start < opt.minStart) return 'ご利用開始希望日は、お申し込み日から3営業日以降の日付をお選びください。';
+      if (!f.plan) return 'プランを選んでください。';
+      if (!f.attr) return 'お申込者様の属性を選んでください。';
+      if (!f.biz) return '事業形態を選んでください。';
+      if (f.biz === 'その他' && !f.bizOther.trim()) return '事業形態の「その他」の内容をご記入ください。';
+      if (!f.rep.trim()) return '代表者氏名を入力してください。';
+      if (f.corp.trim() && !/^[0-9]{13}$/.test(f.corp.normalize('NFKC').replace(/[\s-]/g, ''))) return '法人番号は13桁の数字で入力してください。';
+      if (!f.url.trim()) return '医院のホームページURLを入力してください（ない場合は「なし」）。';
+      if (!f.important) return '重要事項の確認にチェックを入れてください。';
+      if (!f.terms) return '利用規約への同意にチェックを入れてください。';
+      if (!f.clinic.trim()) return '医院名・診療所名を入力してください。';
+      if (!f.staff.trim()) return 'ご担当者名（漢字フルネーム）を入力してください。';
+      if (!MAIL.test(f.emailNew.trim())) return 'メールアドレスの形式をご確認ください。';
+      if (!f.tel.trim()) return '電話番号を入力してください。';
+      if (!f.zip.trim() || !f.addr.trim()) return '郵便番号とご住所（機材の送付先）を入力してください。';
+    } else if (type === 'swap') {
+      if (!f.checked) return '故障の確認にチェックを入れてください。';
+      if (!f.plan) return 'ご利用中のプランを選んでください。';
+      if (!f.device.length) return '故障した機器を選んでください。';
+      if (!f.cause) return '故障の原因を選んでください。';
+      if (!f.symptom.length) return '症状を選んでください。';
+      if (f.symptom.indexOf('その他') >= 0 && !f.symptomOther.trim()) return '症状の「その他」を選んだときは、内容をご記入ください。';
+      if (!f.ship) return '交換品の送付先を選んでください。';
+      if (f.ship === SHIP_NEW && !(f.shipZip.trim() && f.shipAddr.trim() && f.shipName.trim() && f.shipTel.trim())) return '新しい送付先の郵便番号・ご住所・宛名・お電話番号をすべて入力してください。';
+      if (!f.clinic.trim()) return '医院名・診療所名を入力してください。';
+      if (!f.tel.trim()) return '電話番号を入力してください。';
+    } else if (type === 'end') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f.endDate)) return '解約希望日を、正しい日付で選んでください。';
+      if (opt.today && f.endDate < opt.today) return '解約希望日は、今日以降の日付をお選びください。';
+      if (!f.plan) return 'ご契約中のプランを選んでください。';
+      if (!f.reason.trim()) return '解約の理由をご記入ください。';
+      if (!f.returnOk) return '返却についての確認にチェックを入れてください。';
+      if (!f.clinic.trim()) return '医院名・診療所名を入力してください。';
+      if (!f.tel.trim()) return '電話番号を入力してください。';
+    } else if (type === 'fix') {
+      if (!fix.ok) return '先に、［ご登録内容を確認する］を押してください。';
+      let any = false;
+      for (const fd of fix.fields) {
+        const cb = document.querySelector('#fixRows input[data-k="' + fd.key + '"]');
+        if (!cb || !cb.checked) continue;
+        const v = ($('fv-' + fd.key).value || '').trim();
+        if (!v) return '「' + fd.label + '」の新しい内容を入力してください。';
+        if (fd.key === 'email') {
+          if (!MAIL.test(v)) return '新しいメールアドレスの形式をご確認ください。';
+          if (v.toLowerCase() !== ($('fv-email2').value || '').trim().toLowerCase()) return '新しいメールアドレスが、確認用の入力と一致しません。';
+        }
+        any = true;
+      }
+      if (!any) return '直したい項目にチェックを入れ、新しい内容を入力してください。';
+    }
+    return '';
+  }
+  function row(k, v) { return v ? '<div class="sum"><b>' + esc(k) + '</b>' + esc(v).replace(/\n/g, '<br>') + '</div>' : ''; }
+
+  function summary(f) {
+    const head = row('お手続きの種類', f.type);
+    if (type === 'new') {
+      return head + row('ご利用開始希望日', dt(f.start)) + row('プラン', f.plan) + row('お申込者様の属性', f.attr) +
+        row('事業形態', f.biz === 'その他' ? 'その他：' + f.bizOther : f.biz) + row('代表者氏名', f.rep) + row('法人番号', f.corp) +
+        row('医院のホームページURL', f.url) + row('重要事項の確認', '重要事項を了解しました') + row('利用規約への同意', '利用規約を承諾し申し込みます') +
+        row('医院名・診療所名', f.clinic) + row('ご担当者名', f.staff) + row('メールアドレス', f.emailNew) + row('電話番号', f.tel) +
+        row('郵便番号', f.zip) + row('ご住所（機材の送付先）', f.addr) + row('ご連絡事項', f.note);
+    }
+    if (type === 'swap') {
+      return head + row('お申し込み番号', f.no) + row('ご利用中のプラン', f.plan) + row('故障した機器', f.device.join('、')) + row('故障の原因', f.cause) +
+        row('症状', f.symptom.map(s => s === 'その他' ? 'その他：' + f.symptomOther : s).join('、')) +
+        row('交換品の送付先', f.ship === SHIP_NEW ? '送付先が変わる\n〒' + f.shipZip + ' ' + f.shipAddr + '\n' + f.shipName + ' 宛　' + f.shipTel : SHIP_SAME) +
+        row('メールアドレス', f.email) + row('医院名・診療所名', f.clinic) + row('ご担当者名', f.staff) + row('電話番号', f.tel) + row('ご連絡事項', f.note);
+    }
+    if (type === 'end') {
+      return head + row('お申し込み番号', f.no) + row('解約希望日', dt(f.endDate)) + row('ご契約中のプラン', f.plan) + row('解約の理由', f.reason) +
+        row('返却についての確認', 'お申し込みから1週間以内に機材一式を返送します') +
+        row('メールアドレス', f.email) + row('医院名・診療所名', f.clinic) + row('ご担当者名', f.staff) + row('電話番号', f.tel) + row('ご連絡事項', f.note);
+    }
+    return head + row('お申し込み番号', f.no) + row('メールアドレス', f.email) +
+      fix.fields.filter(fd => f.changes[fd.key]).map(fd =>
+        '<div class="diff"><div class="meta">' + esc(fd.label) + '</div><div class="from">現在：' + esc(fix.current[fd.key] || '（未登録）') + '</div>' +
+        '<div class="to">変更後：' + esc(f.changes[fd.key]) + '</div></div>').join('') + row('補足', f.fixNote);
+  }
+
+  $('toConfirm').addEventListener('click', () => {
+    $('e1').textContent = '';
+    const f = collect(), err = check(f);
+    if (err) { $('e1').textContent = err; return; }
+    payload = f;
+    $('sum').innerHTML = summary(f);
+    $('s1').hidden = true; $('s2').hidden = false; window.scrollTo(0, 0);
+  });
+  $('mailMe').addEventListener('click', () => {
+    $('mailOk').hidden = true; $('mailNg').hidden = true; $('mailErr').textContent = '';
+    const em = $('email').value.trim();
+    if (!MAIL.test(em)) { $('mailErr').textContent = '先に、メールアドレスを入力してください。'; return; }
+    const b = $('mailMe'); b.disabled = true; b.textContent = '送信しています…';
+    google.script.run
+      .withSuccessHandler(res => {
+        b.disabled = false; b.textContent = 'ご登録内容をメールで受け取る';
+        if (!res.ok) { $('mailErr').textContent = res.message; return; }
+        if (res.sent) $('mailOk').hidden = false; else $('mailNg').hidden = false;
+      })
+      .withFailureHandler(() => { b.disabled = false; b.textContent = 'ご登録内容をメールで受け取る'; $('mailErr').textContent = '送信できませんでした。時間をおいてお試しください。'; })
+      .sendRegInfo(em);
+  });
+  $('back').addEventListener('click', () => { $('s2').hidden = true; $('s1').hidden = false; $('e2').textContent = ''; });
+
+  const DONE = {
+    new: '入力いただいたメールアドレスに、受付のメールをお送りしました。審査のうえ、invoicing@messaging.squareup.com からクレジットカード登録のご案内メールをお送りします。',
+    swap: '入力いただいたメールアドレスに、受付のメールをお送りしました。内容を確認のうえ、交換品の発送についてご連絡します。',
+    fix: 'ご登録のメールアドレスに、受付のメールをお送りしました。内容を確認のうえ、担当者が反映します。反映が済みましたら、あらためてご連絡します。',
+    end: '入力いただいたメールアドレスに、受付のメールをお送りしました。お申し込みから1週間以内に、機材一式を返送先へご返送ください。'
+  };
+  $('send').addEventListener('click', () => {
+    $('e2').textContent = '';
+    $('send').disabled = true; $('send').textContent = '送信しています…';
+    google.script.run
+      .withSuccessHandler(res => {
+        $('send').disabled = false; $('send').textContent = 'この内容で送信する';
+        if (!res.ok) { $('e2').textContent = res.message; return; }
+        $('doneMsg').textContent = DONE[type];
+        if (res.number) { $('doneNo').hidden = false; $('doneNo').textContent = 'お申し込み番号：' + res.number + '（受付のメールにも記載しています。今後のお手続きで使います）'; }
+        $('rid').textContent = res.id ? '受付ID ' + res.id : '';
+        $('s2').hidden = true; $('s3').hidden = false; window.scrollTo(0, 0);
+      })
+      .withFailureHandler(() => {
+        $('send').disabled = false; $('send').textContent = 'この内容で送信する';
+        $('e2').textContent = '送信できませんでした。時間をおいてもう一度お試しください。';
+      })
+      .submitForm(payload);
+  });
+</script>
+</body>
+</html>
